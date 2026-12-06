@@ -13,7 +13,7 @@ A desktop-first Next.js App Router planner and spreadsheet-style tracker for MCA
    ```
 
 3. Keep the terminal running and open [http://localhost:3000/](http://localhost:3000/) in your browser.
-4. Run the tests and create a production build:
+4. In a second terminal in the project folder, run the tests and create a production build:
 
    ```bash
    npm test
