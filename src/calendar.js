@@ -1,4 +1,4 @@
-import {addDays,date,sum} from './model.js';
+import {addDays,date,daysBetween,iso,sum,weekOf} from './model.js';
 
 const weekFormat=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'});
 export const calendarRange=week=>weekFormat.formatRange(date(week),date(addDays(week,6)));
@@ -10,9 +10,21 @@ const blockTypes={
 const order=new Map(['Diagnostic','Full-length','Exam review','Content','Flashcards','Practice','CARS'].map((type,index)=>[type,index]));
 const priority=t=>order.get(t.type)??order.size;
 
-export function calendarDays({week,tasks,start,exam,ready}){
+export const monthOf=day=>`${day.slice(0,7)}-01`;
+export function shiftMonth(day,count){
+ const first=date(monthOf(day));
+ first.setMonth(first.getMonth()+count);
+ return iso(first);
+}
+export function monthSpan(month){
+ const start=weekOf(monthOf(month));
+ const end=addDays(weekOf(addDays(shiftMonth(month,1),-1)),6);
+ return {start,count:daysBetween(start,end)+1};
+}
+
+export function calendarDays({week,tasks,start,exam,ready,count=7}){
  const byDay=Object.groupBy(tasks.filter(t=>!t.carriedTo),t=>t.date);
- return Array.from({length:7},(_,i)=>{
+ return Array.from({length:count},(_,i)=>{
   const day=addDays(week,i);
   const scheduled=(byDay[day]??[]).toSorted((a,b)=>priority(a)-priority(b));
   const blocks=scheduled.map(t=>{
