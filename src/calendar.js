@@ -3,12 +3,10 @@ import {addDays,date,daysBetween,iso,sum,weekOf} from './model.js';
 const weekFormat=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'});
 export const calendarRange=week=>weekFormat.formatRange(date(week),date(addDays(week,6)));
 
-export const calendarLegend=[['learn','Learning'],['cards','Flashcards'],['practice','Practice'],['cars','CARS'],['exam','Practice exams & review'],['test','MCAT test day'],['other','Other']];
 const blockTypes={
  Diagnostic:['exam'], 'Full-length':['exam'], 'Exam review':['exam'],
  Content:['learn'], Flashcards:['cards','Flashcards'], Practice:['practice','Practice questions'], CARS:['cars','Timed CARS'],
 };
-export const taskTone=type=>blockTypes[type]?.[0]??(type==='Test day'?'test':'other');
 const order=new Map(['Diagnostic','Full-length','Exam review','Content','Flashcards','Practice','CARS'].map((type,index)=>[type,index]));
 const priority=t=>order.get(t.type)??order.size;
 
@@ -30,10 +28,10 @@ export function calendarDays({week,tasks,start,exam,ready,count=7}){
   const day=addDays(week,i);
   const scheduled=(byDay[day]??[]).toSorted((a,b)=>priority(a)-priority(b));
   const blocks=scheduled.map(t=>{
-   const label=blockTypes[t.type]?.[1]??t.title;
-   return {id:t.id,label,tone:taskTone(t.type),title:t.title,done:t.status==='Done',type:t.type,source:t.source};
+   const [tone='other',label=t.title]=blockTypes[t.type]??[];
+   return {id:t.id,label,tone,title:t.title,done:t.status==='Done'};
   });
-  if(day===exam)blocks.unshift({id:'test-day',label:'MCAT test day',title:'MCAT test day',tone:taskTone('Test day'),done:false,type:'Test day'});
+  if(day===exam)blocks.unshift({id:'test-day',label:'MCAT test day',title:'MCAT test day',tone:'test',done:false});
   const empty=blocks.length?'':day<start||day>exam?'Outside plan':ready?'Rest / buffer':'Locked until Exam 0';
   return {day,blocks,minutes:sum(scheduled,t=>t.minutes),empty};
  });

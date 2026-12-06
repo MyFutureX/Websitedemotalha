@@ -1,10 +1,9 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {ArrowLeft,ArrowRight,ArrowUpRight,CalendarDays,CalendarRange,ChevronLeft,ChevronRight,Clock3,Grid2X2,LayoutList,Plus,RefreshCw,Search,Settings2,Target,Check,CheckCircle2,ChartNoAxesCombined,SlidersHorizontal,X} from 'lucide-react';
-import {WeekCalendar,MonthCalendar,CalendarLegend} from './calendar.jsx';
+import {ArrowRight,ArrowUpRight,CalendarDays,CalendarRange,ChevronLeft,ChevronRight,Clock3,Grid2X2,LayoutList,Plus,RefreshCw,Search,Settings2,Sun,Target,Check,CheckCircle2,ChartNoAxesCombined,SlidersHorizontal,X} from 'lucide-react';
+import {WeekCalendar,MonthCalendar} from './calendar.jsx';
 import {calendarRange,monthOf,shiftMonth} from './calendar.js';
-import {ToolMark} from './tool-mark.jsx';
 import {HelpHeading} from './help.jsx';
-import {DayStudy,ScheduledTasks,CatchUpDialog} from './study.jsx';
+import {DayStudy,CatchUpDialog} from './study.jsx';
 import {isStudyStep,missedStudy,prepareStudy,recordCard,recordPractice,studyGroups,lockedInWorkbook} from './study.js';
 import {WorkbookSheet,originalSheets,workbookKeys,helperSheet,sheetDetails} from './bremm.jsx';
 import {Onboarding} from './onboarding.jsx';
@@ -28,22 +27,18 @@ export default function StudyWorkspace(){
  const [state,S]=useState(load),[view,V]=useState(compareMode?'tracker':'plan'),[tab,T]=useState(initialSheet),[week,W]=useState(weekOf(iso())),[selected,D]=useState(iso()),[calendar,C]=useState('week'),[setup,U]=useState(null),[q,Q]=useState(''),[filter,F]=useState('All'),[modal,M]=useState(null),[toast,N]=useState(null),[storeError,SE]=useState(false);
  const [month,setMonth]=useState(()=>monthOf(iso()));
  const dayDetails=useRef(null);
- const dayTitle=useRef(null);
- const monthPanel=useRef(null);
- const restoreDateFocus=useRef(false);
- const [pickedDate,setPickedDate]=useState(null);
+ const monthLinkFocus=useRef(false);
  const now=iso();const cfg=state.config;const missed=useMemo(()=>missedStudy(state.tasks,now),[state.tasks,now]);const baseline=total(cfg.diagnostic.scores);const ready=baseline!=null;const daysLeft=daysBetween(now,cfg.exam);const pace=useMemo(()=>paceState(state),[state]);
  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(state));SE(false);}catch{SE(true);}},[state]);
  useEffect(()=>{if(!toast)return;const timer=setTimeout(()=>N(null),6500);return()=>clearTimeout(timer);},[toast]);
  useEffect(()=>{const close=e=>{if(e.key==='Escape'){if(modal)M(null);else if(setup)U(null);}};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close);},[modal,setup]);
  useEffect(()=>{
-  if(setup)return;
-  if(view==='day')dayTitle.current?.focus({preventScroll:true});
-  if(view==='month'&&restoreDateFocus.current){
-   restoreDateFocus.current=false;
-   monthPanel.current?.querySelector(`[data-calendar-date="${pickedDate}"]`)?.focus();
+  if(view==='plan'&&monthLinkFocus.current){
+   monthLinkFocus.current=false;
+   dayDetails.current?.focus({preventScroll:true});
+   dayDetails.current?.scrollIntoView({block:'start'});
   }
- },[view,setup,pickedDate]);
+ },[view]);
  const go=(v,t='matrix')=>{V(v);if(v==='tracker'){T(t);Q('');F('All');}window.scrollTo(0,0);};
  const goWeek=(w)=>{W(w);const d=now>=w&&now<=addDays(w,6)?now:w;D(d);};
  const changeTab=t=>{T(t);Q('');F('All');};
@@ -76,35 +71,15 @@ export default function StudyWorkspace(){
  const openRebalance=()=>{if(!ready){U('diagnostic');return;}M({kind:'rebalance',proposal:suggestRebalance(state)});};
  const nextExam=ms.find(m=>m.label.startsWith('FL')&&m.date>=now&&m.actual==null);
  const sidebar=<aside className="sidebar">
- <button className="brand" onClick={()=>go('plan')}><ToolMark source="MyFutureDoc"/><strong>MyFutureDoc</strong></button>
- <nav className="side-section" aria-label="Workspace">{[['plan',CalendarDays],['month',CalendarRange],['tracker',Grid2X2],['progress',ChartNoAxesCombined]].map(([key,Icon])=><button key={key} onClick={()=>go(key)} className={`nav ${(view===key||view==='day'&&key==='month')?'active':''}`} aria-current={view===key?'page':view==='day'&&key==='month'?'location':undefined}><Icon size={16}/>{viewNames[key]}</button>)}</nav>
+ <button className="brand" onClick={()=>go('plan')}><span className="brandmark"><Sun size={17}/></span><strong>MyFutureDoc</strong></button>
+ <nav className="side-section" aria-label="Workspace">{[['plan',CalendarDays],['month',CalendarRange],['tracker',Grid2X2],['progress',ChartNoAxesCombined]].map(([key,Icon])=><button key={key} onClick={()=>go(key)} className={`nav ${view===key?'active':''}`} aria-current={view===key?'page':undefined}><Icon size={16}/>{viewNames[key]}</button>)}</nav>
  <div className="side-section tools"><button className="nav" onClick={openRebalance}><RefreshCw size={16}/>Weekly rebalance</button><button className="nav" onClick={()=>U('edit')}><Settings2 size={16}/>Plan settings</button></div>
  </aside>;
  function metric(label,value,detail){return <div className="metric"><dt>{label}</dt><dd>{value}<small>{detail}</small></dd></div>}
  const weekToolbar=<div className="week-controls"><button className="btn square" aria-label="Previous week" onClick={()=>goWeek(addDays(week,-7))}><ChevronLeft size={17}/></button><span>{fmtWeek(week)}</span><button className="btn square" aria-label="Next week" onClick={()=>goWeek(addDays(week,7))}><ChevronRight size={17}/></button><button className="btn smallbtn" onClick={()=>goWeek(weekOf(now))}>Today</button></div>;
  const phaseStrip=<nav className="phases" aria-label="Study phases">{phaseInfo.map(([title,,tone],i)=><button key={title} className={`phase ${tone} ${p===i?'current':''}`} aria-current={p===i?'step':undefined} onClick={()=>{const len=daysBetween(cfg.start,cfg.exam);goWeek(weekOf(addDays(cfg.start,Math.ceil(len*([0,len<56?.35:.5,len<56?.68:.8][i])))));C('week');}}>{title}</button>)}</nav>;
- const dayDate=pretty(selected,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
- const dayMinutes=sum(todayRows,t=>t.minutes);
- const dayProgress=todayRows.filter(t=>t.status==='Done').length;
- const dayNote=selected===cfg.exam?'MCAT test day':selected<cfg.start||selected>cfg.exam?'Outside your planned dates.':!ready?'Save a diagnostic to unlock more study days.':'Rest / buffer day';
- function showDayTasks(){
-  return <><DayStudy groups={studyGroups(state.tasks,selected)} day={selected} logs={state.logs} onLearn={id=>updateTask(id,'status','Done')} onReview={(...args)=>S(s=>recordCard(s,...args))} onPractice={(...args)=>S(s=>recordPractice(s,...args))}/><ScheduledTasks tasks={todayRows.filter(t=>!isStudyStep(t))} onUpdate={updateTask} onLog={logTask}/></>;
- }
- function renderDay(){
-  const switchDate=delta=>{const next=addDays(selected,delta);D(next);W(weekOf(next));};
-  const back=()=>{restoreDateFocus.current=true;setMonth(monthOf(selected));setPickedDate(selected);go('month');};
-  return <section className="day-view" aria-labelledby="selected-day-title">
-   <button type="button" className="btn text-btn back-calendar" onClick={back}><ArrowLeft size={16}/> Back to month</button>
-   <div className="day-view-header">
-    <button type="button" className="btn square" aria-label="Previous day" onClick={()=>switchDate(-1)}><ChevronLeft size={20}/></button>
-    <div className="day-view-date" aria-live="polite"><span>{selected===now?'Today’s study plan':'Daily study plan'}</span><h1 id="selected-day-title" ref={dayTitle} tabIndex={-1}>{dayDate}</h1>
-     <p>{todayRows.length?`${dayProgress} of ${todayRows.length} complete · ${mins(dayMinutes)} planned`:dayNote}</p></div>
-    <button type="button" className="btn square" aria-label="Next day" onClick={()=>switchDate(1)}><ChevronRight size={20}/></button>
-   </div>
-   {showDayTasks()}
-  </section>;
- }
  function renderPlan(){
+  const groups=studyGroups(state.tasks,selected);const otherRows=todayRows.filter(t=>!isStudyStep(t));
   const weeks=Math.max(1,Math.ceil((daysBetween(weekOf(cfg.start),cfg.exam)+1)/7));
   const selectDay=d=>{
    D(d);
@@ -127,23 +102,21 @@ export default function StudyWorkspace(){
      <button className="btn smallbtn" onClick={()=>goWeek(weekOf(now))}>Today</button>
      <button className="btn square" aria-label="Next week" onClick={()=>goWeek(addDays(week,7))}><ChevronRight size={17}/></button>
     </div></div>
-    <CalendarLegend/>
     <WeekCalendar week={week} tasks={state.tasks} config={cfg} ready={ready} today={now} selected={selected} onSelect={selectDay}/>
-    <section id="calendar-day-details" ref={dayDetails} tabIndex={-1} aria-labelledby="calendar-day-title"><div className="day-heading"><div><HelpHeading as="h3" id="calendar-day-title" title={dayDate}>Complete learning first, then cards and practice. Use Daily checklist to view and log the week’s assignments.</HelpHeading><small>{todayRows.length?`${mins(dayMinutes)} planned`:dayNote}</small></div><button className="btn smallbtn" onClick={()=>go('tracker','daily')}>Daily checklist <ArrowRight size={14}/></button></div>{showDayTasks()}</section></>:<div className="timeline">{Array.from({length:weeks},(_,i)=>{const w=addDays(weekOf(cfg.start),i*7);const rs=weekStats(state.tasks,w);return <button className="timeline-row" key={w} onClick={()=>{goWeek(w);C('week')}}><span className="w-index">W{i+1}</span><strong>{fmtWeek(w)}</strong><Pill tone={phaseInfo[phaseAt(cfg,addDays(w,3))][2]}>{ready?phaseInfo[phaseAt(cfg,addDays(w,3))][0]:'Diagnostic gate'}</Pill><span>{rs.count} items · {mins(rs.planned)}</span><ChevronRight size={17}/></button>})}</div>}
+    <section id="calendar-day-details" ref={dayDetails} tabIndex={-1} aria-labelledby="calendar-day-title"><div className="day-heading"><div><HelpHeading as="h3" id="calendar-day-title" title={selected===now?'Today’s study block':pretty(selected,{weekday:'long',month:'long',day:'numeric'})}>Complete learning first, then cards and practice. Use Daily checklist to view and log the week’s assignments.</HelpHeading><small>{todayRows.length?`${mins(sum(todayRows,t=>t.minutes))} planned` : selected===cfg.exam?'MCAT test day':selected<cfg.start||selected>cfg.exam?'Outside your planned dates.':!ready?'Save a diagnostic to unlock more study days.':'No scheduled tasks. Rest or use this as a buffer.'}</small></div><button className="btn smallbtn" onClick={()=>go('tracker','daily')}>Daily checklist <ArrowRight size={14}/></button></div><DayStudy groups={groups} day={selected} logs={state.logs} onLearn={id=>updateTask(id,'status','Done')} onReview={(...args)=>S(s=>recordCard(s,...args))} onPractice={(...args)=>S(s=>recordPractice(s,...args))}/>{otherRows.length>0&&<TaskLedger rows={otherRows} onUpdate={updateTask} onLog={logTask}/>}</section></>:<div className="timeline">{Array.from({length:weeks},(_,i)=>{const w=addDays(weekOf(cfg.start),i*7);const rs=weekStats(state.tasks,w);return <button className="timeline-row" key={w} onClick={()=>{goWeek(w);C('week')}}><span className="w-index">W{i+1}</span><strong>{fmtWeek(w)}</strong><Pill tone={phaseInfo[phaseAt(cfg,addDays(w,3))][2]}>{ready?phaseInfo[phaseAt(cfg,addDays(w,3))][0]:'Diagnostic gate'}</Pill><span>{rs.count} items · {mins(rs.planned)}</span><ChevronRight size={17}/></button>})}</div>}
   </section></>;
  }
  function renderMonth(){
-  const openDate=d=>{W(weekOf(d));D(d);C('week');go('day');};
+  const openDate=d=>{monthLinkFocus.current=true;W(weekOf(d));D(d);C('week');go('plan');};
   return <>
-   <div className="titleline"><HelpHeading as="h1" title="Calendar">See the whole month at a glance. Select any date to open that day’s study plan.</HelpHeading></div>
-   <section className="panel month-panel" ref={monthPanel} aria-labelledby="month-title">
+   <div className="titleline"><HelpHeading as="h1" title="Calendar">See the whole month at a glance. Select any date to open its checklist in Study plan.</HelpHeading></div>
+   <section className="panel month-panel" aria-labelledby="month-title">
     <div className="calendar-toolbar"><h2 id="month-title" aria-live="polite">{pretty(month,{month:'long',year:'numeric'})}</h2><div className="week-controls">
      <button className="btn square" aria-label="Previous month" onClick={()=>setMonth(m=>shiftMonth(m,-1))}><ChevronLeft size={17}/></button>
      <button className="btn smallbtn" onClick={()=>setMonth(monthOf(now))}>Today</button>
      <button className="btn square" aria-label="Next month" onClick={()=>setMonth(m=>shiftMonth(m,1))}><ChevronRight size={17}/></button>
     </div></div>
-    <CalendarLegend/>
-    <MonthCalendar selected={pickedDate} month={month} tasks={state.tasks} config={cfg} ready={ready} today={now} onSelect={openDate}/>
+    <MonthCalendar month={month} tasks={state.tasks} config={cfg} ready={ready} today={now} onSelect={openDate}/>
    </section>
   </>;
  }
@@ -178,7 +151,7 @@ export default function StudyWorkspace(){
    <section className="panel chart-panel"><div className="panel-head"><HelpHeading title="Milestone line">This line shows checkpoint goals, not a predicted exam score.</HelpHeading><div className="chart-legend"><span><i/>Actual</span><span><i/>Goal</span></div></div><ExamChart data={ms}/></section>
    <section className="panel"><div className="panel-head"><HelpHeading title="Checkpoint detail">Section inputs show actual / goal. Totals use the four scaled scores.</HelpHeading><button className="btn smallbtn" onClick={()=>go('tracker','exams')}>Full-length sheet <ArrowRight size={15}/></button></div><ExamLedger state={state} rows={ms} onScore={(r,i,v)=>updateExam(r,'scores',v,i)} onLogField={updateExam} onDiagnostic={()=>U('diagnostic')}/></section></>;
  }
- return <div className={`shell ${view==='tracker'?'workbook-shell':''} ${compareMode?'comparison-shell':''}`}>{sidebar}<div className="workspace"><main>{storeError&&<p className="error" role="alert">Local save unavailable. Changes may be lost if you reload.</p>}{setup?<Onboarding state={state} mode={setup} onClose={()=>U(null)} onSave={savePlan}/>:view==='plan'?renderPlan():view==='month'?renderMonth():view==='day'?renderDay():view==='tracker'?renderTracker():renderProgress()}</main></div>
+ return <div className={`shell ${view==='tracker'?'workbook-shell':''} ${compareMode?'comparison-shell':''}`}>{sidebar}<div className="workspace"><main>{storeError&&<p className="error" role="alert">Local save unavailable. Changes may be lost if you reload.</p>}{setup?<Onboarding state={state} mode={setup} onClose={()=>U(null)} onSave={savePlan}/>:view==='plan'?renderPlan():view==='month'?renderMonth():view==='tracker'?renderTracker():renderProgress()}</main></div>
  {modal?.kind==='catchup'&&<CatchUpDialog state={state} now={now} onClose={()=>M(null)} onApply={p=>{S(s=>({...s,tasks:p.tasks,events:event(s,'catchup_confirmed',{changes:p.changes.length})}));const first=p.days[0].date;W(weekOf(first));D(first);C('week');M(null);notify('Catch-up plan confirmed');}}/>}
  {modal&&modal.kind!=='catchup'&&<Dialog modal={modal} onClose={()=>M(null)} onApply={(p)=>{S(s=>({...s,tasks:p.tasks,rebalance:{date:now,count:p.changes.length},events:event(s,'week_rebalanced',{changes:p.changes.length})}));M(null);notify('Weekly changes applied');}} onAddExam={addExam} cfg={cfg}/>}
  {toast&&<div className="toast" role="status"><CheckCircle2 size={17}/>{toast.text}{toast.undo&&<button className="linklike" onClick={()=>{toast.undo();N(null)}}>Undo</button>}<button className="icon-btn" aria-label="Dismiss message" onClick={()=>N(null)}><X size={15}/></button></div>}</div>;

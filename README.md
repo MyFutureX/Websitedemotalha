@@ -32,14 +32,11 @@ A desktop-first Next.js App Router planner and spreadsheet-style tracker for MCA
 
 - The first visit opens a sample workbook. **Build my plan** starts a fresh local workbook; **Plan settings** regenerates the schedule while preserving completed work and existing logs.
 - A blank diagnostic generates only Exam 0 and starter cards. The four scaled section scores unlock the day-by-day plan. AAMC's unscored Sample Test does not report official scaled scores.
-- **Calendar** shows the whole month. The color legend explains each activity type; provider marks identify the assigned tools. Select a date for its daily checklist and use **Back to month** to return to that date.
 - In the calendar, open the assigned Khan Academy lesson or use the Kaplan chapter reference. Mark learning complete if already done, then review the required AAMC-category starter cards. Once reviewed, open UWorld (if selected), build a set using the listed topic, and log the result once to update Practice / UWorld and the category grid. The starter deck is deliberately small and is not a full lesson deck or Anki integration.
 - Use the original workbook tabs and the connected app logs to check off tasks, record content, Anki, practice and CARS activity, log full-lengths, tag mistakes, or view the computed AAMC category grid. For required cards and practice, the checklist arrow opens the calendar step; for other logs, it opens or creates the linked entry. Use Tab or Alt + arrow keys to move between editable cells.
 - Score milestones are linear goals, not predictions. Weekly rebalance previews changes to future practice focus. The separate catch-up prompt previews moving unfinished work to an off day or across the next few study days, within the next seven days; it shows extra study time and applies nothing until confirmed.
 - Seed data is synthetic. Catalog entries are public titles and links from the Notion mapping, with fixed book-time estimates and a 1.5× watch-time estimate for Khan lessons. The public [Brem Method guide](https://www.bremmethod.com/blog/the-best-mcat-study-schedule-3-month-4-month-and-6-month-plans) informed the missed-question workflow; the tracker was later rebuilt against the original workbook. [mcat.tools](https://mcat.tools/) informed the resource-to-calendar workflow. The app does not include third-party lesson, question, or flashcard libraries.
 - Progress persists in this browser's localStorage only. No accounts, sync, automatic imports, spaced-repetition engine, interventions, or friend integration. Spreadsheet editing is cell-by-cell; there are no arbitrary formulas or range paste.
-
-Calendar provider marks are small, bundled website icons from Khan Academy, Kaplan, The Princeton Review, UWorld, AAMC, Jack Westin, Blueprint, Altius, and Anki. They identify the assigned resource and do not imply affiliation. The MyFutureDoc sun is a temporary mark.
 
 ## Original Bremm workbook parity
 
