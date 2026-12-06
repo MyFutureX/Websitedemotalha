@@ -8,19 +8,18 @@ import {toolFor} from './tools.js';
 import {cardTopics,catchUpDates,groupOf,proposeCatchUp,stepReady} from './study.js';
 import {cardsFor} from './starter-cards.js';
 
-const labels={Content:'Learn',Flashcards:'Review flashcards',Practice:'Practice'};
+const labels={Content:'1 · Learn',Flashcards:'2 · Review required cards',Practice:'3 · Practice'};
 const providers={UWorld:'https://gradschool.uworld.com/mcat/',AAMC:'https://www.aamc.org/students/applying-mcat/mcat-prep'};
 export function DayStudy({groups,day,logs,onLearn,onReview,onPractice}){
  return groups.map(group=>{
-  const stages=[...new Set(group.filter(t=>!t.carriedTo).map(t=>t.type))];
   const active=group.filter(t=>t.date===day&&!t.carriedTo);
   if(!active.length)return null;
   return <section className="study-flow" aria-label={`Study block for ${pretty(groupOf(group[0]))}`} key={groupOf(group[0])}>
    {groupOf(group[0])!==day&&<div className="study-summary"><span>Catch-up · {pretty(groupOf(group[0]))} block</span></div>}
    {active.map(t=>{
-    const prerequisite=group.find(r=>r.type!==t.type&&!r.carriedTo&&r.status!=='Done'&&stages.indexOf(r.type)<stages.indexOf(t.type));
+    const prerequisite=group.find(r=>r.type!==t.type&&!r.carriedTo&&r.status!=='Done'&&labels[r.type]<labels[t.type]);
     const locked=!stepReady(t,group);
-    return <TaskCard task={t} key={t.id} label={`${stages.indexOf(t.type)+1} · ${labels[t.type]}`} title={t.type==='Flashcards'?'Topic flashcards':t.title}
+    return <TaskCard task={t} key={t.id} label={labels[t.type]} title={t.type==='Flashcards'?'Topic flashcards':t.title}
      help={t.type==='Content'?'Open the assigned lesson. If you already covered it, mark learning done and go straight to the cards.':t.type==='Flashcards'?'Reveal and review every assigned card to unlock practice.':'Build the question set in your practice resource using the assigned topic, then enter your results here once.'}>
      {t.type==='Content'&&<>{t.url&&<a href={t.url} target="_blank" rel="noreferrer">{t.location?`Open ${t.location}`:'Open lesson'} <ArrowUpRight size={13}/></a>}{!t.url&&t.location&&<small>{t.location}</small>}<OptionalResources resources={t.optional}/>{t.status!=='Done'&&<button className="btn smallbtn" onClick={()=>onLearn(t.id)}>Mark learning done</button>}</>}
      {t.type==='Flashcards'&&<CardReview task={t} deck={cardsFor(cardTopics(group,t))} onReview={onReview} locked={locked} prerequisite={prerequisite}/>}

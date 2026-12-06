@@ -111,6 +111,48 @@ strong, b { font-weight: 550; }
 .bremm-grid .pct-green { background: var(--green); color: #284636; }
 .bremm-grid .pct-yellow { background: var(--yellow); color: #674d21; }
 .bremm-grid .pct-red { background: var(--red); color: #813a34; }
+/* Blue workbook surfaces from the previous Liquid Glass theme. */
+.workbook-shell {
+  --paper: #202e38;
+  --surface: #17232b;
+  --white: #19272f;
+  --ink: #edf5f7;
+  --muted: #b1c2ca;
+  --line: #40545f;
+  --forest: #aeeaf3;
+  --sage: #243b4b;
+  --green: #264a3b;
+  --yellow: #514424;
+  --red: #542d32;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: dark;
+}
+.workbook-shell .nav { color: var(--muted); }
+.workbook-shell .nav:is(:hover, .active) { color: var(--forest); }
+.workbook-shell :is(.dialog-body, .toast) { color: var(--ink); }
+.workbook-shell .error { color: #ffb7a8; }
+.workbook-shell :is(a, .linklike) { color: var(--forest); }
+.workbook-shell .btn,
+.workbook-shell .sheet-toolbar :is(.search, .filter) {
+  background: var(--sage); color: var(--ink); border-color: var(--line);
+}
+.workbook-shell :is(.btn.primary, .brandmark, .sheet-tabs button[aria-selected="true"]) {
+  background: #3b5bdb; color: #fff;
+}
+.workbook-shell .btn:hover:not(:disabled) { background: #304656; border-color: #7292a4; }
+.workbook-shell .btn.primary:hover:not(:disabled) { background: #304bb9; }
+.workbook-shell .ledger :is(thead th, .letters th, .letters td, .row-num, .sheet-subhead td, .sheet-subhead th),
+.workbook-shell .ledger tbody th, .workbook-shell .ledger thead th:first-child { background: #263944; color: var(--ink); }
+.workbook-shell .ledger thead tr { background: #263944; }
+.workbook-shell .ledger :is(td, th), .workbook-shell .search input { border-color: var(--line); }
+.workbook-shell .ledger .pct-green, .workbook-shell .pill.green { background: var(--green); color: #b9f1d4; }
+.workbook-shell .ledger .pct-yellow, .workbook-shell .pill.yellow { background: var(--yellow); color: #ffe6a5; }
+.workbook-shell .ledger .pct-red, .workbook-shell .pill.red { background: var(--red); color: #ffddd5; }
+.workbook-shell .bar-track span { background: #304bb9; }
+.workbook-shell .bar-track.post span { background: #38665b; }
+.workbook-shell .chart-post { color: #b9f1d4; }
+.workbook-shell .sheet-toolbar small { color: var(--muted); }
 .mistake-code { display: block; }
 .help-heading { position: relative; display: flex; align-items: center; gap: 7px; min-width: 0; }
 .help-trigger {
