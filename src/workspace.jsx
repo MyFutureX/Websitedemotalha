@@ -1,9 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react';
-import {createRoot} from 'react-dom/client';
 import {ArrowDown,ArrowRight,ArrowUpRight,BookOpen,CalendarDays,ChevronLeft,ChevronRight,Clock3,Flag,Grid2X2,LayoutList,Plus,RefreshCw,Search,Settings2,Sun,Target,Check,CheckCircle2,ChartNoAxesCombined,ClipboardCheck,PanelTop,SlidersHorizontal,X} from 'lucide-react';
-import '@fontsource-variable/nunito';
-import '@fontsource-variable/inter';
-import './style.css';
 import {DayStudy,CatchUpDialog} from './study.jsx';
 import {isStudyStep,missedStudy,prepareStudy,recordCard,recordPractice,studyGroups,lockedInWorkbook} from './study.js';
 import {WorkbookSheet,originalSheets,workbookKeys,helperSheet,sheetDetails} from './bremm.jsx';
@@ -11,9 +7,6 @@ import {Onboarding} from './onboarding.jsx';
 import {TaskLedger,CategoryLedger,ExamLedger,ExamChart,Ledger,Cell,Pill,columns,sheetCopy,icons,tabKeys} from './sheets.jsx';
 import {iso,addDays,weekOf,pretty,daysBetween,mins,total,buildPlan,phaseAt,phaseInfo,emptyLogs,demo,categoryRows,milestones,weekStats,suggestRebalance,paceState,id,avg,sum,accuracy,sections,sorted,date,scoreOK} from './model.js';
 
-const pageParams=new URLSearchParams(location.search);
-const compareMode=pageParams.has('compare');
-const initialSheet=workbookKeys.includes(pageParams.get('sheet'))?pageParams.get('sheet'):'matrix';
 const storageKey='myfuturedoc-workbook-v1';
 function load(){try{const d=JSON.parse(localStorage.getItem(storageKey));if(d?.config&&Array.isArray(d?.tasks)&&d?.logs)return {...d,bremm:d.bremm??(d.demo?demo().bremm:{}),tasks:prepareStudy(d.tasks)};}catch{}const d=demo();return {...d,tasks:prepareStudy(d.tasks)};}
 const fmtWeek=w=>`${pretty(w)} – ${pretty(addDays(w,6))}`;
@@ -22,7 +15,12 @@ const match=(r,q)=>Object.values(r).join(' ').toLowerCase().includes(q.toLowerCa
 const blank=(ex={})=>({id:id(),date:iso(),...ex});
 const event=(s,key,info={})=>[...(s.events??[]).slice(-99),{type:key,time:new Date().toISOString(),...info}];
 const mapType={'Content':'content','Flashcards':'cards','Practice':'practice','CARS':'cars','Exam review':'missed','Full-length':'exams'};
-function App(){
+export default function StudyWorkspace(){
+ const [{compareMode,initialSheet}]=useState(()=>{
+   const params=new URLSearchParams(window.location.search);
+   const sheet=params.get('sheet');
+   return {compareMode:params.has('compare'),initialSheet:workbookKeys.includes(sheet)?sheet:'matrix'};
+ });
  const [state,S]=useState(load),[view,V]=useState(compareMode?'tracker':'plan'),[tab,T]=useState(initialSheet),[week,W]=useState(weekOf(iso())),[selected,D]=useState(iso()),[calendar,C]=useState('week'),[setup,U]=useState(null),[q,Q]=useState(''),[filter,F]=useState('All'),[modal,M]=useState(null),[toast,N]=useState(null),[storeError,SE]=useState(false);
  const now=iso();const cfg=state.config;const missed=useMemo(()=>missedStudy(state.tasks,now),[state.tasks,now]);const baseline=total(cfg.diagnostic.scores);const ready=baseline!=null;const daysLeft=daysBetween(now,cfg.exam);const weekNo=Math.max(1,1+Math.floor(daysBetween(weekOf(cfg.start),weekOf(now))/7));const pace=useMemo(()=>paceState(state),[state]);
  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(state));SE(false);}catch{SE(true);}},[state]);
@@ -118,4 +116,3 @@ function Dialog({modal,onClose,onApply,onAddExam,cfg}){
  return <div className="overlay" onClick={e=>{if(e.target===e.currentTarget)onClose();}}><section className="dialog panel" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div className="panel-head"><div><span className="eyebrow kicker">{proposal?'WEEKLY CHECK-IN':'SCORE HISTORY'}</span><h2 id="dialog-title">{proposal?'Rebalance your week':'Add a full-length'}</h2></div><button className="icon-btn" aria-label="Close dialog" onClick={onClose}><X size={20}/></button></div><div className="dialog-body">{proposal?<><p>Review the changes before applying. Completed work stays where it is. Use Plan catch-up on the calendar to move missed work.</p><div className="compare">{[['Last week',proposal.last],['This week',proposal.current]].map(([l,s])=><div key={l}><small>{l}</small><strong>{s.rate==null?'—':`${s.rate}%`} complete</strong><span>{mins(s.logged)} logged / {mins(s.planned)} planned</span></div>)}</div>
  <h3>Weak areas</h3><div className="chips">{proposal.weak.map(c=><Pill tone={c.status[1]} key={c.id}>{c.id} · {c.accuracy}%</Pill>)}{!proposal.weak.length&&<small>No scored categories below 70% yet.</small>}</div><h3>Proposed changes</h3>{proposal.changes.map((c,i)=><div key={i} className="change"><Pill tone={c.kind==='Refocus'?'sage':'gold'}>{c.kind}</Pill><span>{c.title}</span><small>{pretty(c.date)} · {mins(c.minutes)}</small></div>)}{!proposal.changes.length&&<p>No changes fit within your study days and weekly hours right now.</p>}</>:<><p>Use this to record an extra practice exam, in addition to the ones scheduled by the plan.</p><div className="fields"><label>Exam date<input type="date" value={day} onChange={e=>D(e.target.value)}/></label><label>Source or exam name<input value={source} placeholder="e.g. Blueprint FL 2" onChange={e=>S(e.target.value)}/></label></div>{error&&<p role="alert" className="error">{error}</p>}</>}</div><div className="dialog-actions"><button className="btn" onClick={onClose}>Cancel</button>{proposal?<button className="btn primary" disabled={!proposal.changes.length} onClick={()=>onApply(proposal)}>Apply changes <Check size={15}/></button>:<button className="btn primary" onClick={()=>{if(!source.trim()||!day||day<cfg.diagnostic.date||day>=cfg.exam){E('Enter the exam name and a date from Exam 0 through the day before test day.');return;}onAddExam(day,source.trim());}}>Add full-length <Plus size={15}/></button>}</div></section></div>;
 }
-createRoot(document.getElementById('root')).render(<App/>);
