@@ -1,99 +1,110 @@
 import {reviews} from './bremm.js';
 
-// These are sample values, not live workbook cells. Each frame demonstrates one action.
-const frame=(title,caption,...cells)=>({title,caption,cells});
-const mistake=(label,question,context,code,fix)=>[
- frame('Add a mistake',`In ${label}, select Add mistake and enter the question identifier.`,['Add mistake','+'],['Question # / Type',question]),
- frame('Classify it',`Record the ${context[0].toLowerCase()} and choose a mistake code. Open Mistake codes to see what each one means.`,context,['Mistake Type',code]),
- frame('Write a correction','Use Correct Steps to explain how you would solve it next time, then capture the takeaway in Lessons Learned.',['Correct Steps',fix],['Lessons Learned','What to watch for next time'])
+const step=(target,title,caption,fallback)=>({target,title,caption,fallback});
+const column=(key,title,caption)=>step(`column:${key}`,title,caption);
+const mistakes=context=>[
+ step('add-mistake','Add a mistake','Use Add mistake to create a row. Enter the question number or type so you can find it again.'),
+ column('mistake','Classify the mistake',`Record the ${context}, then select a Mistake Type. Use Mistake codes above the grid to see what each code means.`),
+ column('fix','Write the correction','In Correct Steps, write how you would solve the question next time. Save the takeaway in Lessons Learned.')
 ];
 
 export const trackerTutorials={
  matrix:[
-  frame('Choose columns','Use Columns to narrow the grid to exams or AAMC weeks. Find the category you want to record.',['Columns','Exams'],['Content Category','1A']),
-  frame('Enter both values','Record the question count and percent correct. For AAMC weeks, leave both blank to use the matching practice log.',['# of Qs','20'],['% Correct','75']),
-  frame('Log section scores','In Section Scores, enter the scaled scores and add any notes. The sheet adds the scores you enter.',['Chem/Phys scaled score','126'],['Total Scaled Score','126 (partial)'])
+  step('matrix-columns','Choose what to compare','Use Columns to show exams, AAMC weeks, or both.'),
+  step('matrix-questions','Log category performance','Enter the question count and percent correct for each category. For AAMC weeks, leave both blank to use matching practice logs.'),
+  step('matrix-scores','Enter scaled scores','In Section Scores, enter the scaled score for each exam section. The grid sums the scores you enter.',
+   step('matrix-columns','Show exams to log scores','Choose Exams or All columns to reveal Section Scores. You can then enter scaled scores by section and add exam notes.'))
  ],
  diagnostics:[
-  frame('Enter your starting scores','Fill in the four pre-course scaled scores (118–132). Enter percent correct too if you have it.',['Chem/Phys','126'],['% Correct','70']),
-  frame('Set Exam 0','Select Use pre-course scores as Exam 0 once all four scores are valid to update your plan baseline.',['Pre-course total','503'],['Use pre-course scores as Exam 0','Save baseline']),
-  frame('Compare later','Enter post-course results when you have them. Review Change and the bars to see where you improved.',['Post-course total','508'],['Change','+5 points'])
+  step('diagnostic-pre','Enter your starting scores','Record all four pre-course scaled scores (118–132). Add percent correct if you have it.'),
+  step('diagnostic-save','Set your Exam 0 baseline','Once all four starting scores are valid, use this button to update the baseline in your study plan.'),
+  step('diagnostic-chart','Compare your results','After you enter post-course scores above, use these bars and the Change column to compare your results by section.')
  ],
  areas:[
-  frame('Start with a scored category','Enter category percentages in the Exam & Practice Problem Tracker. Then choose the exam here.',['Exam','Exam 1'],['1A % correct','72']),
-  frame('Read the tiers','Results sort automatically: Mastery is 80% or higher, Challenge is 50% or lower, and everything between is Competency.',['72%','Competency'],['45%','Challenge']),
-  frame('Save a follow-up note','Write a note beside the category. It stays with that exam and category if the tier changes.',['Competency Areas','1A'],['Notes','Review inhibition graphs'])
+  step('areas-exam','Select an exam','Enter category percentages on the Exam & Practice Problem Tracker first. Pick the exam to see how those results are grouped.'),
+  step('areas-tier','Read your strengths and gaps','Mastery is 80% or above; Challenge is 50% or below. Scores in between appear under Competency.'),
+  step('areas-notes','Leave yourself a note','Enter a follow-up in Notes beside any category. The note follows that category if its tier changes.')
  ],
  topics:[
-  frame('Find a subtopic','Search by topic or category. Use the category and M-C-C filters to narrow the list.',['Search subtopics','Enzymes'],['Filter content category','1A']),
-  frame('Rate and locate it','Pick a Mastery, Competency, or Challenge rating. Use the suggested resource or type your own reference.',['M-C-C','Challenge'],['Where to find','Kaplan, Ch. 2']),
-  frame('Record your review','Check the actions you finished and add a review note. These checks don’t complete required calendar activities.',['Reviewed content','✓'],['Review notes','Redo the inhibition example'])
+  step('topics-search','Find a subtopic','Search by topic or category. Use the category and M-C-C filters to narrow the list further.'),
+  column('level','Rate the topic','Choose Mastery, Competency, or Challenge. Where to find shows a suggested resource and lets you add your own reference.'),
+  column('actions','Record your review','Check off the actions you took and add a note. These review checks do not complete required calendar activities.')
  ],
- ChemPhys:mistake('ChemPhys','Q18',['Subject','Physics'],'QE','Identify the units before calculating'),
- CARS:mistake('CARS','Passage 2, Q8',['Passage Type','Humanities'],'PMI','Underline the author’s main claim'),
- BioBiochem:mistake('BioBiochem','Q24',['Subject','Biochemistry'],'PC','Compare competitive and noncompetitive inhibition'),
- PsychSoc:mistake('PsychSoc','Q33',['Subject','Sociology'],'QM','Check whether the question asks for an example or a definition'),
+ ChemPhys:mistakes('subject'),
+ CARS:mistakes('passage and question types'),
+ BioBiochem:mistakes('subject'),
+ PsychSoc:mistakes('subject'),
  mistakeTypes:[
-  frame('Log errors in a section sheet','This helper is read-only. Add a mistake and select its code in one of the four section tabs.',['BioBiochem question','Q24'],['Mistake Type','PC']),
-  frame('Read the generated pairs','Section columns pair the category (or CARS passage type) with its mistake code. Normalized columns mark blanks with dashes.',['Bio/Biochem','1A'],['Mistake Type','PC']),
-  frame('Scan the combined list','Look across all four sections in Combined for codes that recur. Go back to the section sheet to correct an entry.',['Combined','1A'],['Mistake Type','PC'])
+  step('mistake-pairs','Read the section pairs','These read-only pairs pull the category or CARS passage type and the mistake code from each section’s mistake sheet.'),
+  step('mistake-normalized','Understand blanks','The normalized columns use dashes for missing values. Go back to the original mistake sheet to correct an entry.'),
+  step('mistake-combined','Look across sections','Combined lists mistakes from all four sections. Look for codes that keep coming up and prioritize those during review.')
  ],
  daily:[
-  frame('Find the task','Navigate to the right week, then search or filter by status to find the item.',['Week','Jun 8–14'],['Filter rows','To do']),
-  frame('Record progress','Enter Actual minutes and change Status when the row allows it. Required cards and practice must be completed in the calendar.',['Actual (m)','35'],['Status','Done']),
-  frame('Open the linked entry','Use the arrow under Log to open a linked entry or the calendar step for locked activities.',['Log','↗'],['Required cards or practice','Open calendar step'])
+  step('daily-week','Find the right week','Use the arrows to change weeks or Today to return to this week. Search or filter by status to find a particular task.'),
+  column('actual','Record your progress','Enter the actual minutes spent and update Status where allowed. Complete required flashcards and practice in the calendar.'),
+  column('log','Open the linked activity','Use the arrow in Log to open the linked entry, or the calendar step for a required activity.')
  ],
  content:[
-  frame('Add a unit','Select Add row, then enter the date, study unit, source, and AAMC category.',['Study unit','Enzyme kinetics'],['AAMC category','1A']),
-  frame('Record how it went','Enter Minutes and Confidence (1–3). Check Done when the unit is complete.',['Confidence','2'],['Done','✓']),
-  frame('Leave a follow-up','Use Notes for what to revisit. Tagged results feed the AAMC category grid.',['Notes','Revisit Km and Vmax'],['AAMC categories','1A · Units done'])
+  step('add-row','Add a study unit','Create a row, then enter the date, study unit, source, and AAMC category.'),
+  column('confidence','Rate your confidence','Log the minutes you spent, rate your confidence from 1 to 3, and check Done when you finish the unit.'),
+  column('notes','Leave a follow-up','Use Notes for what you want to revisit. Tag completed units by category so they count in the AAMC category grid.')
  ],
  cards:[
-  frame('Tag a session','Select Add row for a session not already logged by the calendar. Set the date and AAMC category.',['Add row','+'],['AAMC category','1A']),
-  frame('Enter the session totals','Record new cards, reviews, and retention from your session.',['New cards','8'],['Reviews','32'],['Retention %','90']),
-  frame('Record deck maturity','If you know them, enter the Mature count and Deck size. The category grid uses them to show card mastery.',['Mature','40'],['Deck size','80'])
+  step('add-row','Log a flashcard session','Add a row for a session not already logged by the calendar. Set the date and AAMC category.'),
+  column('reviews','Record your session totals','Enter new cards, reviews, and retention from your session.'),
+  column('mature','Track deck maturity','When you know them, enter the number of mature cards and the deck size. These feed card mastery in the AAMC category grid.')
  ],
  practice:[
-  frame('Identify the set','Select Add row for a set not already logged by the calendar. Enter its source, block ID, date, and category.',['Source','UWorld'],['Block / ID','Set 12'],['AAMC category','1A']),
-  frame('Enter your counts','Enter Attempted and Correct. The sheet calculates accuracy, and category accuracy weights sets by question count.',['Attempted','20'],['Correct','14'],['Accuracy','70%']),
-  frame('Review the misses','List Missed IDs, then check Reviewed after you go through the answers. Use a mistake sheet for detailed corrections.',['Missed IDs','Q4, Q9, …'],['Reviewed','✓'])
+  step('add-row','Identify your practice set','Add a row for a set not already logged by the calendar. Enter the source, block ID, date, and category.'),
+  column('attempted','Enter your results','Record both Attempted and Correct. The sheet calculates accuracy and weights category results by questions attempted.'),
+  column('missedIds','Review the questions you missed','List missed question IDs and check Reviewed after going through the answers. Use a mistake sheet for detailed corrections.')
  ],
  exams:[
-  frame('Find the full-length','Choose a scheduled exam or use Add full-length to create an extra checkpoint. Set Exam 0 first if the plan is locked.',['Exam / source','AAMC FL 1'],['Add full-length','+']),
-  frame('Enter all four scores','Enter the four scaled section scores (118–132). The actual total appears when all four are valid.',['C/P · CARS · B/B · P/S','126 · 125 · 128 · 127'],['Total','506']),
-  frame('Compare and review','Compare the total with Goal, which is a milestone, not a prediction. Add notes and check Reviewed after reviewing the exam.',['Total / Goal','506 / 508'],['Reviewed','✓'])
+  step('add-row','Find or add a full-length','Use a scheduled exam or add a full-length to create an extra checkpoint. Set Exam 0 first if the plan is locked.'),
+  column('sec0','Enter all four section scores','Enter the four scaled scores (118–132) in the row for your practice exam. The actual total appears once all four are valid.'),
+  column('goal','Compare with your milestone','Goal is a milestone, not a prediction. Compare it with your total, then leave notes and check Reviewed after reviewing the exam.')
  ],
  categories:[
-  frame('Find a category','Search by category or topic, or filter to a science section. This grid is computed from your logs.',['Search this sheet','Enzymes'],['Filter rows','B/B']),
-  frame('Read your progress','Compare Units done, Card mastery, and Practice %. Practice accuracy uses the number of questions attempted.',['Units done','2 / 4'],['Card mastery','50%'],['Practice %','60%']),
-  frame('Pick a review target','Use missed counts and practice accuracy to find a weak category. Aim for at least 70% and update the source logs, not this grid.',['Missed','4'],['Practice target','≥70%'])
+  step('filter-rows','Find a category','Filter by science section or use Search to find a category or topic. This grid is calculated from your logs.'),
+  column('mastery','Read your progress','Units done tracks completed study units. Card mastery uses mature cards and deck size from the flashcard log.'),
+  column('accuracy','Pick a category to review','Look for low practice accuracy and high Missed counts. Aim for at least 70% accuracy and update the source logs, not this grid.')
  ],
  cars:[
-  frame('Add a passage','Select Add row and enter the date, source, and passage type.',['Source','Jack Westin'],['Passage type','Humanities']),
-  frame('Record skill and results','Choose the reasoning skill and enter your attempted and correct counts to calculate accuracy.',['CARS skill','Reasoning within the text'],['Attempted / Correct','6 / 4']),
-  frame('Spot a pattern','Record minutes and note what tripped you up. Use the CARS mistake sheet for a question-by-question review.',['Minutes','10'],['Notes','Check tone before choosing'])
+  step('add-row','Add a passage','Create a row with the date, source, and passage type.'),
+  column('skill','Record the skill and results','Choose the reasoning skill, then enter attempted and correct counts to calculate your accuracy.'),
+  column('notes','Write down a pattern','Log your minutes and note what tripped you up. Use the CARS mistake sheet for question-by-question corrections.')
  ],
  missed:[
-  frame('Capture a miss','Select Add row and enter the question ID, date, source, and category. Include guesses worth reviewing.',['Question ID','Q18'],['AAMC category','1A']),
-  frame('Name the cause','Choose the skill and reason that best explain the mistake.',['Skill','4 · Data & statistics'],['Reason','Misread']),
-  frame('Write one next action','Add a concrete Fix / next action, then mark Reviewed when you have worked through it.',['Fix / next action','Read both axes first'],['Reviewed','✓'])
+  step('add-row','Capture a miss','Add the question ID, date, source, and category. Include guesses you want to review.'),
+  column('reason','Name the cause','Choose the skill and the reason that best explain why you missed the question.'),
+  column('fix','Write one next action','Write a concrete fix, then check Reviewed after you have worked through it.')
  ]
 };
 
 export const tutorialSheetKeys=['matrix','diagnostics','areas','topics',...reviews,'mistakeTypes','daily','content','cards','practice','exams','categories','cars','missed'];
-export const stepDuration=6500;
 
-export const initialPlayback={mode:'closed',index:0};
-export function tutorialPlayback(state,action,length){
- switch(action){
- case 'play': return {mode:'playing',index:state.mode==='paused'?state.index:0};
- case 'pause': return state.mode==='playing'?{...state,mode:'paused'}:state;
- case 'previous': return {...state,index:Math.max(0,state.index-1),mode:'paused'};
- case 'next': return {...state,index:Math.min(length-1,state.index+1),mode:'paused'};
- case 'tick':
-  if(state.mode!=='playing')return state;
-  return state.index<length-1?{mode:'playing',index:state.index+1}:{...state,mode:'ended'};
- case 'close': return initialPlayback;
- default: return state;
- }
+const clamp=(n,min,max)=>Math.max(min,Math.min(n,max));
+
+// Clip the hole to the visible page and any scroll container so it cannot expose adjacent UI.
+export function spotlightRect(target,bounds){
+ const x=Math.max(bounds.left,target.left), y=Math.max(bounds.top,target.top);
+ const right=Math.min(bounds.right,target.right), bottom=Math.min(bounds.bottom,target.bottom);
+ if(x>=right||y>=bottom)return null;
+ const pad=5;
+ return {left:Math.max(bounds.left,x-pad),top:Math.max(bounds.top,y-pad),right:Math.min(bounds.right,right+pad),bottom:Math.min(bounds.bottom,bottom+pad)};
+}
+
+export function tourCardPosition(hole,{width,height},{width:vw,height:vh}){
+ const margin=10,gap=12;
+ const x=left=>clamp(left,margin,vw-margin-width);
+ const y=top=>clamp(top,margin,vh-margin-height);
+ if(!hole)return {left:x((vw-width)/2),top:y((vh-height)/2)};
+ const {left,right,top,bottom}=hole;
+ const middleY=(top+bottom-height)/2, middleX=(left+right-width)/2;
+ if(right+gap+width<=vw-margin)return {left:right+gap,top:y(middleY)};
+ if(left-gap-width>=margin)return {left:left-gap-width,top:y(middleY)};
+ if(bottom+gap+height<=vh-margin)return {left:x(middleX),top:bottom+gap};
+ if(top-gap-height>=margin)return {left:x(middleX),top:top-gap-height};
+ // In a short viewport, pin the card where it obscures the least of the target.
+ return {left:x(middleX),top:vh-bottom>=top?y(bottom+gap):y(top-gap-height)};
 }

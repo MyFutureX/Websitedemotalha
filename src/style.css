@@ -289,17 +289,32 @@ strong, b { font-weight: 550; }
 }
 
 .tracker-tutorial { padding: 0 16px 12px; }
-.tutorial-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.tutorial-controls small, .tutorial-frame small, .tutorial-example dt { color: var(--muted); }
-.tutorial-demo { padding: 12px; margin-top: 8px; }
-.tutorial-frame h3 { margin: 3px 0; }
-.tutorial-frame p { margin: 4px 0 10px; }
-.tutorial-example { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
-.tutorial-example > div { min-width: 0; flex: 1 1 135px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; background: var(--paper); overflow-wrap: anywhere; }
-.tutorial-example > div:last-child { background: var(--sage); }
-.tutorial-example dt { font-size: 12px; }
-.tutorial-example dd { margin: 2px 0 0; font-weight: 600; }
-@media (prefers-reduced-motion: no-preference) {
-  .tutorial-example > div:last-child { animation: tutorial-focus .45s ease-out both; }
-  @keyframes tutorial-focus { from { background: var(--paper); } to { background: var(--sage); } }
+/* The native dialog sits in the top layer; a transparent hole reveals the live sheet below. */
+.tracker-tour {
+  position: fixed; inset: 0; margin: 0; border: 0; padding: 0;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  overflow: hidden; background: transparent; color: var(--ink);
+  --tour-scrim: rgb(26 28 26 / 72%);
 }
+.tracker-tour::backdrop { background: transparent; }
+html:has(.tracker-tour[open]) { overflow: hidden; }
+.tracker-tour:not([data-has-spotlight="true"]) { background: var(--tour-scrim); }
+.tracker-tour:not([data-has-spotlight="true"]) .tracker-tour-cutout { display: none; }
+.tracker-tour-cutout {
+  position: absolute; border-radius: 5px; pointer-events: none;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 100vmax var(--tour-scrim);
+}
+.tracker-tour-card {
+  position: absolute; width: min(290px, calc(100% - 20px)); max-height: calc(100% - 20px);
+  overflow: auto; overscroll-behavior: contain; padding: 10px 12px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  box-shadow: 0 6px 25px #1115;
+}
+.tracker-tour-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tracker-tour-top small { color: var(--muted); font-weight: 600; }
+.tracker-tour-top button { flex: none; }
+.tracker-tour-card h3 { margin: 2px 0 4px; }
+.tracker-tour-card h3:focus { outline: none; }
+.tracker-tour-card p { font-size: 13px; line-height: 1.45; }
+.tracker-tour-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+.tracker-tour-actions .btn { min-height: 30px; }
