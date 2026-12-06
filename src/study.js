@@ -1,5 +1,5 @@
 import {cardsFor} from './starter-cards.js';
-import {addDays,byCat,date,iso,sorted,sum,weekOf} from './model.js';
+import {addDays,byCat,date,iso,scheduledTasks,sorted,sum,weekOf} from './model.js';
 
 const stages=['Content','Flashcards','Practice'];
 const recoverable=t=>isStudyStep(t)||t.type==='CARS'||t.type==='Exam review';
@@ -17,14 +17,14 @@ export function stepReady(task,group){
 export const lockedInWorkbook=t=>['Flashcards','Practice'].includes(t.type)||t.type==='Content'&&!!t.carriedTo;
 
 // Normalize older workbooks without rewriting completed work or historical logs.
-export function prepareStudy(tasks){
+export function prepareStudy(tasks,config){
  const originals=new Map(tasks.map(t=>[t.id,t]));
  const originalDay=t=>groupOf(originals.get(t.origin)||t);
- const groups=Object.groupBy(tasks.filter(isStudyStep),originalDay);
+ const groups=Object.groupBy((config?scheduledTasks(config,tasks):tasks).filter(isStudyStep),originalDay);
  return tasks.map(t=>{
   if(!isStudyStep(t))return t;
   const group=groups[originalDay(t)];
-  const lead=group.find(r=>r.type==='Content'&&!r.carriedTo);
+  const lead=group?.find(r=>r.type==='Content'&&!r.carriedTo);
   const cat=t.type==='Practice'&&lead&&t.status!=='Done'&&!t.studyDay?lead.cat:t.cat;
   const carried=originals.get(t.carriedTo);
   return {...t,studyDay:originalDay(t),status:t.status==='Skipped'?'To do':t.status,cat,
@@ -44,18 +44,20 @@ export function missedStudy(tasks,now=iso()){
 }
 export function catchUpDates({config,tasks},now=iso()){
  const blackouts=new Set((config.blackouts||'').split(/[,\s]+/));
- const dates=Array.from({length:7},(_,i)=>addDays(now,i+1)).filter(d=>d>=config.start&&d<config.exam&&!blackouts.has(d)&&!tasks.some(t=>t.date===d&&['Diagnostic','Full-length'].includes(t.type)));
+ const scheduled=scheduledTasks(config,tasks);
+ const dates=Array.from({length:7},(_,i)=>addDays(now,i+1)).filter(d=>d>=config.start&&d<config.exam&&!blackouts.has(d)&&!scheduled.some(t=>t.date===d&&['Diagnostic','Full-length'].includes(t.type)));
  return {off:dates.filter(d=>!config.days.includes(date(d).getDay())),study:dates.filter(d=>config.days.includes(date(d).getDay())).slice(0,3)};
 }
 export function proposeCatchUp(state,choice,offDay,now=iso()){
  const {config,tasks}=state;
  const {off,study}=catchUpDates(state,now);
  const dates=choice==='off'&&off.includes(offDay)?[offDay]:choice==='spread'&&study.length>=2?study:[];
- const missed=missedStudy(tasks,now);
+ const eligible=scheduledTasks(config,tasks);
+ const missed=missedStudy(eligible,now);
  const groups=new Set(missed.filter(isStudyStep).map(groupOf));
  // Include unfinished downstream work that was already rescheduled, so a second
  // catch-up cannot put practice earlier than its required review.
- const pending=[...missed.filter(t=>!isStudyStep(t)),...tasks.filter(t=>isStudyStep(t)&&groups.has(groupOf(t))&&t.status!=='Done'&&!t.carriedTo)].sort((a,b)=>stageOrder(a,b)||groupOf(a).localeCompare(groupOf(b)));
+ const pending=[...missed.filter(t=>!isStudyStep(t)),...eligible.filter(t=>isStudyStep(t)&&groups.has(groupOf(t))&&t.status!=='Done'&&!t.carriedTo)].sort((a,b)=>stageOrder(a,b)||groupOf(a).localeCompare(groupOf(b)));
  const moves=new Map();
  if(dates.length)pending.forEach((t,i)=>{
   const d=dates[pending.length===1?0:Math.round(i*(dates.length-1)/(pending.length-1))];
@@ -64,15 +66,16 @@ export function proposeCatchUp(state,choice,offDay,now=iso()){
  const projected=sorted(tasks.map(t=>moves.has(t.id)?{...t,studyDay:groupOf(t),manual:true,date:moves.get(t.id),status:t.status==='Partial'?'Partial':'To do'}:t));
  const changes=pending.filter(t=>moves.has(t.id)).map(t=>({id:t.id,title:t.title,from:t.date,date:moves.get(t.id),minutes:Math.max(0,t.minutes-(Number(t.actual)||0))}));
  const affected=[...new Set(changes.map(c=>c.date))];
- return {tasks:projected,changes,days:affected.map(d=>({date:d,extra:sum(changes.filter(c=>c.date===d),c=>c.minutes),total:sum(projected.filter(t=>t.date===d&&t.status!=='Done'),t=>Math.max(0,t.minutes-(Number(t.actual)||0)))})),weeks:[...new Set(affected.map(weekOf))].map(w=>({week:w,minutes:sum(projected.filter(t=>weekOf(t.date)===w&&t.type!=='Diagnostic'),t=>t.minutes),budget:Math.floor(config.hours*60)}))};
+ const projectedSchedule=scheduledTasks(config,projected);
+ return {tasks:projected,changes,days:affected.map(d=>({date:d,extra:sum(changes.filter(c=>c.date===d),c=>c.minutes),total:sum(projectedSchedule.filter(t=>t.date===d&&t.status!=='Done'),t=>Math.max(0,t.minutes-(Number(t.actual)||0)))})),weeks:[...new Set(affected.map(weekOf))].map(w=>({week:w,minutes:sum(projectedSchedule.filter(t=>weekOf(t.date)===w&&t.type!=='Diagnostic'),t=>t.minutes),budget:Math.floor(config.hours*60)}))};
 }
 
 export function recordCard(state,taskId,cardId){
  const task=state.tasks.find(t=>t.id===taskId&&t.type==='Flashcards');
  if(!task||task.status==='Done'||task.carriedTo)return state;
- const group=state.tasks.filter(t=>isStudyStep(t)&&groupOf(t)===groupOf(task));
+ const group=scheduledTasks(state.config,state.tasks).filter(t=>isStudyStep(t)&&groupOf(t)===groupOf(task));
  const deck=cardsFor(cardTopics(group,task)),card=deck.find(c=>c.id===cardId);
- if(!card||!stepReady(task,group))return state;
+ if(!group.some(t=>t.id===task.id)||!card||!stepReady(task,group))return state;
  const reviewed=[...new Set([...(task.reviewedCards||[]),card.id])];
  if(reviewed.length===task.reviewedCards?.length)return state;
  const done=deck.every(c=>reviewed.includes(c.id));
@@ -83,7 +86,8 @@ export function recordCard(state,taskId,cardId){
 }
 export function recordPractice(state,taskId,attempted,correct){
  const task=state.tasks.find(t=>t.id===taskId&&t.type==='Practice');
- if(!task||task.carriedTo||!stepReady(task,state.tasks.filter(t=>isStudyStep(t)&&groupOf(t)===groupOf(task)))||!Number.isInteger(attempted)||attempted<1||!Number.isInteger(correct)||correct<0||correct>attempted)return state;
+ const group=task?scheduledTasks(state.config,state.tasks).filter(t=>isStudyStep(t)&&groupOf(t)===groupOf(task)):[];
+ if(!task||task.carriedTo||!group.some(t=>t.id===task.id)||!stepReady(task,group)||!Number.isInteger(attempted)||attempted<1||!Number.isInteger(correct)||correct<0||correct>attempted)return state;
  const row=state.logs.practice.find(r=>r.link===task.id);
  const next={...row,id:row?.id||`log:${task.id}`,link:task.id,date:row?.date||iso(),cat:task.cat,source:task.source,block:task.title,attempted,correct};
  return {...state,tasks:state.tasks.map(t=>t===task?{...t,status:'Done',actual:t.actual||t.minutes}:t),logs:{...state.logs,practice:[next,...state.logs.practice.filter(r=>r.link!==task.id)]}};
