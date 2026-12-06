@@ -287,3 +287,19 @@ strong, b { font-weight: 550; }
  .task-card-body {padding-inline-start:0;}
  .plan-panel .study-flow {padding-inline:10px;}
 }
+
+.tracker-tutorial { padding: 0 16px 12px; }
+.tutorial-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tutorial-controls small, .tutorial-frame small, .tutorial-example dt { color: var(--muted); }
+.tutorial-demo { padding: 12px; margin-top: 8px; }
+.tutorial-frame h3 { margin: 3px 0; }
+.tutorial-frame p { margin: 4px 0 10px; }
+.tutorial-example { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+.tutorial-example > div { min-width: 0; flex: 1 1 135px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; background: var(--paper); overflow-wrap: anywhere; }
+.tutorial-example > div:last-child { background: var(--sage); }
+.tutorial-example dt { font-size: 12px; }
+.tutorial-example dd { margin: 2px 0 0; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) {
+  .tutorial-example > div:last-child { animation: tutorial-focus .45s ease-out both; }
+  @keyframes tutorial-focus { from { background: var(--paper); } to { background: var(--sage); } }
+}
