@@ -4,7 +4,6 @@ export const sectionNames=['Chem/Phys','CARS','Bio/Biochem','Psych/Soc'];
 export const reviews=['ChemPhys','CARS','BioBiochem','PsychSoc'];
 export const levels=['Mastery','Competency','Challenge'];
 export const mistakeTypes={PC:'Pure content',PMI:'Passage misinterpretation',PIE:'Passage interpretation error',QM:'Question misinterpretation',QE:'Question error',SM:'Silly mistake'};
-export const plannerTypes=['Class','Homework - Pre Class','Homework - Post Class','Content Review','Practice Problems','Practice Exam Review','Practice Exam','Planning','Time Off','Work'];
 export const has=x=>x!==''&&x!=null;
 export const partialSum=xs=>xs.some(has)?xs.reduce((a,x)=>a+(Number(x)||0),0):null;
 export const delta=(a,b)=>has(a)&&has(b)?Math.round((Number(b)-Number(a))*1000)/1000:null;
@@ -26,8 +25,6 @@ export function practiceCell(state,slot,cat){
 // CARS uses Passage Type (not a science category) in the first column.
 export function mistakePairs(rows,section){return rows.filter(r=>r.section===section).map(r=>[section==='CARS'?r.passage:r.cat,r.mistake]).filter(([a,b])=>has(a)||has(b));}
 export function missedByCategory(rows,cat){return rows.filter(r=>r.cat===cat&&r.section!=='CARS'&&has(r.question));}
-export function dayCompleted(rows){const items=rows.filter(r=>has(r.title));return items.length>0&&items.every(r=>r.status==='Done');}
-export const boardType={Content:'Content Review',Flashcards:'Content Review',Practice:'Practice Problems',CARS:'Practice Problems','Exam review':'Practice Exam Review','Full-length':'Practice Exam',Diagnostic:'Practice Exam'};
 export function examSlotLinks(tasks,stored={}){
  const available=tasks.filter(t=>t.type==='Full-length').sort((a,b)=>a.date.localeCompare(b.date));
  const ids=new Set(available.map(t=>t.id));const assigned=new Set();

@@ -1,16 +1,15 @@
 import React,{useState} from 'react';
-import {CalendarDays,ClipboardList,FileBarChart,Grid2X2,ListChecks,ScanText,Target} from 'lucide-react';
+import {ClipboardList,FileBarChart,Grid2X2,ListChecks,ScanText,Target} from 'lucide-react';
 import {HelpHeading} from './help.jsx';
-import {Cell,Ledger,Pill} from './sheets.jsx';
-import {byCat,resourceUnits,scheduledTasks,iso,addDays,date,pretty,scoreOK,id} from './model.js';
-import {lockedInWorkbook} from './study.js';
+import {Cell,Ledger} from './sheets.jsx';
+import {byCat,resourceUnits,scoreOK,id} from './model.js';
 import topics from './workbook-topics.json';
-import {examSlots,weekSlots,sectionNames,reviews,levels,mistakeTypes,plannerTypes,has,partialSum,delta,examTier,percentTone,examCategoryIds,examAreas,practiceCell,mistakePairs,dayCompleted,boardType,examSlotLinks} from './bremm.js';
+import {examSlots,weekSlots,sectionNames,reviews,levels,mistakeTypes,has,partialSum,delta,percentTone,examCategoryIds,examAreas,practiceCell,mistakePairs,examSlotLinks} from './bremm.js';
 
-export const originalSheets=[['matrix','Exam & Practice Problem Tracker',Grid2X2],['diagnostics','Diagnostic Exams',Target],['areas','M-C-C By Exam',FileBarChart],['topics','M-C-C Tracker',ListChecks],...reviews.map(k=>[k,k,ScanText]),['board','Study Planner',CalendarDays]];
+export const originalSheets=[['matrix','Exam & Practice Problem Tracker',Grid2X2],['diagnostics','Diagnostic Exams',Target],['areas','M-C-C By Exam',FileBarChart],['topics','M-C-C Tracker',ListChecks],...reviews.map(k=>[k,k,ScanText])];
 export const helperSheet=['mistakeTypes','MistakeTypes',ClipboardList];
 export const workbookKeys=[...originalSheets,helperSheet].map(([key])=>key);
-export const sheetDetails={matrix:'Compare category performance across exams and six weeks of AAMC sets. Enter question counts and percentages side by side. Weeks start on your plan start date. Leave the two cells empty to use the matching AAMC log, or enter both to override it.',diagnostics:'Compare your pre-course and post-course scaled scores and percentages. Save a full pre-course result to use it as Exam 0. All four scaled scores are required to unlock the planner.',areas:'Category results spill into Mastery (≥80%), Competency (>50% and <80%), and Challenge (≤50%). Add a note beside any result. Enter percentages on the Exam & Practice Problem Tracker first. Notes follow the category if its tier changes.',topics:'Use the 168 original subtopics to record what needs review and what you’ve done about it.',board:'Check the generated plan in a Sunday-first sheet. Add personal items and keep a separate weekly to-do list. Open a day in the calendar for required cards and practice. Manual items and weekly to-dos stay on this sheet.',mistakeTypes:'Read-only workbook helper. The section pairs and combined list update when you edit a mistake sheet.'};
+export const sheetDetails={matrix:'Compare category performance across exams and six weeks of AAMC sets. Enter question counts and percentages side by side. Weeks start on your plan start date. Leave the two cells empty to use the matching AAMC log, or enter both to override it.',diagnostics:'Compare your pre-course and post-course scaled scores and percentages. Save a full pre-course result to use it as Exam 0. All four scaled scores are required to unlock the planner.',areas:'Category results spill into Mastery (≥80%), Competency (>50% and <80%), and Challenge (≤50%). Add a note beside any result. Enter percentages on the Exam & Practice Problem Tracker first. Notes follow the category if its tier changes.',topics:'Use the 168 original subtopics to record what needs review and what you’ve done about it.',mistakeTypes:'Read-only workbook helper. The section pairs and combined list update when you edit a mistake sheet.'};
 const col=(key,label,type='text',options=undefined,width=140)=>({key,label,type,options,width});
 const result=(value,suffix='')=>has(value)?`${value}${suffix}`:'—';
 const line=(className,content)=><span className={className}>{content}</span>;
@@ -74,18 +73,6 @@ function MistakeHelper({b}){
  const data=reviews.map(s=>mistakePairs(b.mistakes??[],s)),all=data.flat();const groups=[...sectionNames,...sectionNames.map(n=>`${n} · normalized`),'Combined'];
  return <Grid name="MistakeTypes" groups={['#',...groups.map(k=>[k,2])]}><tr className="sheet-subhead"><th scope="row"/>{groups.flatMap(g=>[<td key={g+'cat'} className="group-start">Content Category</td>,<td key={g+'m'}>Mistake Type</td>])}</tr>{Array.from({length:Math.max(1,all.length)},(_,i)=><tr key={i}><th scope="row">{i+1}</th>{[...data.map(r=>r[i]),...data.map(r=>r[i]?.map(v=>v||'--')),all[i]?.map(v=>v||'--')].flatMap((pair,j)=>[<td className="group-start" key={j+'cat'}>{pair?.[0]}</td>,<td key={j+'m'}>{pair?.[1]}</td>])}</tr>)}</Grid>;
 }
-const sunday=d=>addDays(d,-date(d).getDay());
-function Board({b,state,set,onTask,onOpenDay}){
- const [week,W]=useState(()=>sunday(iso()));const days=Array.from({length:7},(_,i)=>addDays(week,i));
- const weekTodos=b.todos?.[week]??{};const edit=(slot,k,v)=>set(o=>({...o,todos:{...o.todos,[week]:{...o.todos?.[week],[slot]:{...o.todos?.[week]?.[slot],[k]:v}}}}));
- const schedule=scheduledTasks(state.config,state.tasks);
- const rows=days.map(d=>[...schedule.filter(t=>t.date===d&&!t.carriedTo),...Object.entries(b.board?.[d]??{}).map(([slot,v])=>({...v,manualBoard:true,slot:Number(slot),id:`${d}:${slot}`}))]);
- const manual=(d,slot,k,v)=>set(o=>({...o,board:{...o.board,[d]:{...o.board?.[d],[slot]:{...o.board?.[d]?.[slot],[k]:v}}}}));
- return <><div className="bremm-tools"><button className="btn smallbtn" onClick={()=>W(addDays(week,-7))}>Previous week</button><strong>{pretty(week)} – {pretty(addDays(week,6))}</strong><button className="btn smallbtn" onClick={()=>W(addDays(week,7))}>Next week</button><button className="btn smallbtn" onClick={()=>W(sunday(iso()))}>Today</button></div>
- <Grid name="Study Planner weekly grid" groups={['#',...days.map(d=>[pretty(d,{weekday:'long'}),2])]}><tr className="sheet-subhead"><th scope="row">Date</th>{days.flatMap((d,i)=>[<td className="group-start" key={d}><button className="linklike" onClick={()=>onOpenDay(d)}>{pretty(d)}</button></td>,<td key={d+'c'}>{dayCompleted(rows[i])&&<Pill tone="green">Completed</Pill>}</td>])}</tr>
- {Array.from({length:Math.max(5,...rows.map(rs=>rs.filter(t=>!t.manualBoard).length+Math.max(1,...rs.filter(t=>t.manualBoard).map(t=>t.slot+2))))},(_,j)=><tr key={j}><th scope="row">{j+1}</th>{days.flatMap((d,i)=>{const generated=rows[i].filter(t=>!t.manualBoard);const t=generated[j],slot=j-generated.length;const m=b.board?.[d]?.[slot]??{};const name=`${pretty(d,{weekday:'long'})} item ${j+1}`;return [<td key={d} className="group-start planner-slot">{t?<><small>{boardType[t.type]??t.type}</small><button className="linklike" onClick={()=>onOpenDay(d)}>{t.title}</button></>:<><select className="cell" aria-label={`${name} type`} value={m.type??''} onChange={e=>manual(d,slot,'type',e.target.value)}><option value="">—</option>{plannerTypes.map(k=><option key={k}>{k}</option>)}</select><input className="cell" aria-label={`${name} title`} placeholder="Add item" value={m.title??''} onChange={e=>manual(d,slot,'title',e.target.value)}/></>}</td>,<td key={d+'c'} className="planner-check"><input type="checkbox" aria-label={`${name} completed`} checked={(t??m).status==='Done'} disabled={t?(lockedInWorkbook(t)||t.type==='Diagnostic'||t.type==='Full-length'):!m.title} onChange={e=>t?onTask(t.id,'status',e.target.checked?'Done':'To do'):manual(d,slot,'status',e.target.checked?'Done':'To do')}/></td>];})}</tr>)}
- </Grid><div className="panel-head"><HelpHeading as="h3" title="Weekly To Do List">Capture work that doesn’t have a day yet.</HelpHeading></div><Ledger label="Weekly To Do List" cols={[col('type','Task type','select',plannerTypes,185),col('title','To do','text',null,300),col('done','Complete','check',null,75)]} rows={Array.from({length:Math.max(5,...Object.keys(weekTodos).map(k=>+k+2))},(_,i)=>({id:i,...weekTodos[i]}))} render={(c,r,i)=><Cell col={c} row={r} index={i} onChange={v=>edit(i,c.key,v)}/>}/></>;
-}
 export function WorkbookSheet({tab,state,set,...actions}){
  const b=state.bremm??{};
  const props={state,b,set,...actions};
@@ -93,7 +80,6 @@ export function WorkbookSheet({tab,state,set,...actions}){
  if(tab==='diagnostics')return <Diagnostics {...props}/>;
  if(tab==='areas')return <Areas {...props}/>;
  if(tab==='topics')return <Topics {...props}/>;
- if(tab==='board')return <Board {...props}/>;
  if(tab==='mistakeTypes')return <MistakeHelper {...props}/>;
  return <Mistakes key={tab} {...props} section={tab}/>;
 }

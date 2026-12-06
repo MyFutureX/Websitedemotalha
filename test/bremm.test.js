@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {examCategoryIds,examAreas,examSlotLinks,dayCompleted,practiceCell,mistakePairs,partialSum,delta,percentTone} from '../src/bremm.js';
+import {examCategoryIds,examAreas,examSlotLinks,practiceCell,mistakePairs,partialSum,delta,percentTone} from '../src/bremm.js';
 import {categories,categoryRows,demo,emptyLogs} from '../src/model.js';
 
 test('original workbook rows, percentage thresholds and M-C-C spill include real zeroes and both CARS rows',()=>{
@@ -32,10 +32,7 @@ test('section mistake helper follows source columns and AAMC misses exclude CARS
  assert.deepEqual(mistakePairs(s.bremm.mistakes,'BioBiochem'),[['1A','PC'],['1B',undefined]]);
  assert.equal(categoryRows(s)[0].misses,1);assert.equal(categoryRows(s)[0].unlocked,true);
 });
-test('weekly completion ignores blank slots and exam links do not steal saved slots',()=>{
- assert.equal(dayCompleted([{title:'',status:'Done'}]),false);
- assert.equal(dayCompleted([{title:'Learn',status:'Done'},{title:'',status:'To do'}]),true);
- assert.equal(dayCompleted([{title:'Learn',status:'Done'},{title:'Practice',status:'To do'}]),false);
+test('exam links do not steal saved slots',()=>{
  const tasks=['a','b','c'].map((id,i)=>({id,type:'Full-length',date:`2026-12-0${i+1}`}));
  const links=examSlotLinks(tasks,{'Exam 2':'a','Exam 3':'not-there'});
  assert.equal(links['Exam 1'].id,'b');assert.equal(links['Exam 2'].id,'a');assert.equal(links['Exam 3'],null);

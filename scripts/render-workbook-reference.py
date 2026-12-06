@@ -23,15 +23,12 @@ sheets = {
  'CARS': (5, 6, 15, 10, {6,7}, lambda r,c: False),
  'BioBiochem': (6, 7, 16, 9, {7,8}, lambda r,c: False),
  'PsychSoc': (7, 7, 16, 9, {7,8}, lambda r,c: False),
- 'board': (8, 3, 15, 19, {3}, lambda r,c: False),
  'mistakeTypes': (9, 1, 10, 14, {1,2}, lambda r,c: False)
 }
 for key, (idx, start, end, maxcol, headers, keep) in sheets.items():
     sheet = book.worksheets[idx]
-    if key=='board': start=2
     x0=35
     colw = [min(230,max(45,round(sheet.column_dimensions[get_column_letter(c)].width*7))) for c in range(1,maxcol+1)]
-    if key=='board': colw=[30]+[x for _ in range(7) for x in (120,32)]+[24,125,155,30]
     if key=='matrix': colw=[115]+[77]*(maxcol-1)
     if key=='topics': colw=[114,185,120,90,138]
     if key=='diagnostics': colw=[22,112,92,88,92,88,82,80]
@@ -55,7 +52,7 @@ for key, (idx, start, end, maxcol, headers, keep) in sheets.items():
             if m:
                 if (r,c)!=(m.min_row,m.min_col): continue
                 xx=xs[min(m.max_col,maxcol)];yy=y+step*(min(m.max_row,end)-r+1)
-            header=r in headers or key=='board' and (r,c)==(2,17)
+            header=r in headers
             color='#dbe9de' if header else '#f8faf8' if r%2 else '#ffffff'
             fg='#1e3026'
             if cell.fill.patternType=='solid' and cell.fill.fgColor.type=='rgb':
@@ -63,7 +60,7 @@ for key, (idx, start, end, maxcol, headers, keep) in sheets.items():
                 if rgb!='000000':
                     color='#'+rgb;fg='#ffffff' if sum(int(rgb[i:i+2],16) for i in (0,2,4))<315 else '#1e3026'
             draw.rectangle((x,y,xx,yy),fill=color,outline='#c7d3ca')
-            v=cell.value if (header or keep(r,c)) and (key!='board' or r!=2 or c==17) else None
+            v=cell.value if header or keep(r,c) else None
             if v is not None:
                 v=str(v).strip();font=bold if header else regular
                 if draw.textlength(v,font=font)>xx-x-8:
