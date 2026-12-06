@@ -2,7 +2,7 @@ import React,{useState} from 'react';
 import {CalendarDays,ClipboardList,FileBarChart,Grid2X2,ListChecks,ScanText,Target} from 'lucide-react';
 import {HelpHeading} from './help.jsx';
 import {Cell,Ledger,Pill} from './sheets.jsx';
-import {byCat,resourceUnits,iso,addDays,date,pretty,scoreOK,id} from './model.js';
+import {byCat,resourceUnits,scheduledTasks,iso,addDays,date,pretty,scoreOK,id} from './model.js';
 import {lockedInWorkbook} from './study.js';
 import topics from './workbook-topics.json';
 import {examSlots,weekSlots,sectionNames,reviews,levels,mistakeTypes,plannerTypes,has,partialSum,delta,examTier,percentTone,examCategoryIds,examAreas,practiceCell,mistakePairs,dayCompleted,boardType,examSlotLinks} from './bremm.js';
@@ -78,7 +78,8 @@ const sunday=d=>addDays(d,-date(d).getDay());
 function Board({b,state,set,onTask,onOpenDay}){
  const [week,W]=useState(()=>sunday(iso()));const days=Array.from({length:7},(_,i)=>addDays(week,i));
  const weekTodos=b.todos?.[week]??{};const edit=(slot,k,v)=>set(o=>({...o,todos:{...o.todos,[week]:{...o.todos?.[week],[slot]:{...o.todos?.[week]?.[slot],[k]:v}}}}));
- const rows=days.map(d=>[...state.tasks.filter(t=>t.date===d&&!t.carriedTo),...Object.entries(b.board?.[d]??{}).map(([slot,v])=>({...v,manualBoard:true,slot:Number(slot),id:`${d}:${slot}`}))]);
+ const schedule=scheduledTasks(state.config,state.tasks);
+ const rows=days.map(d=>[...schedule.filter(t=>t.date===d&&!t.carriedTo),...Object.entries(b.board?.[d]??{}).map(([slot,v])=>({...v,manualBoard:true,slot:Number(slot),id:`${d}:${slot}`}))]);
  const manual=(d,slot,k,v)=>set(o=>({...o,board:{...o.board,[d]:{...o.board?.[d],[slot]:{...o.board?.[d]?.[slot],[k]:v}}}}));
  return <><div className="bremm-tools"><button className="btn smallbtn" onClick={()=>W(addDays(week,-7))}>Previous week</button><strong>{pretty(week)} – {pretty(addDays(week,6))}</strong><button className="btn smallbtn" onClick={()=>W(addDays(week,7))}>Next week</button><button className="btn smallbtn" onClick={()=>W(sunday(iso()))}>Today</button></div>
  <Grid name="Study Planner weekly grid" groups={['#',...days.map(d=>[pretty(d,{weekday:'long'}),2])]}><tr className="sheet-subhead"><th scope="row">Date</th>{days.flatMap((d,i)=>[<td className="group-start" key={d}><button className="linklike" onClick={()=>onOpenDay(d)}>{pretty(d)}</button></td>,<td key={d+'c'}>{dayCompleted(rows[i])&&<Pill tone="green">Completed</Pill>}</td>])}</tr>

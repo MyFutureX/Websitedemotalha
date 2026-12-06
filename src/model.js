@@ -1,5 +1,6 @@
 import {missedByCategory, weekSlots, aamcWeek, has} from './bremm.js';
 import {catalog} from './catalog.js';
+import {toolFor} from './tools.js';
 export const sections=['C/P','CARS','B/B','P/S'];
 export const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 export const weights=[0,55,20,25,40,60,25,35,20,15,5];
@@ -7,6 +8,7 @@ const outline={1:['Proteins & amino acids','Gene expression','Heredity & evoluti
 export const categories=Object.entries(outline).flatMap(([fc,names])=>names.map((label,i)=>({id:fc+'ABCDE'[i],label,fc:+fc,weight:weights[fc],section:fc<=3?'B/B':fc<=5?'C/P':'P/S'})));
 export const byCat=Object.fromEntries(categories.map(c=>[c.id,c]));
 export const resources=[['Kaplan','Chapter-based review','Learn'],['Khan','Khan Academy video lessons','Learn'],['Princeton Review','Subject review chapters','Learn'],['UWorld','Question bank and explanations','Practice'],['AAMC','Official practice and full-lengths','Practice'],['Jack Westin','Daily CARS passages','Practice'],['Blueprint','Alternative full-lengths','Practice'],['Altius','Alternative full-lengths','Practice']];
+export const sourceOptions=[...resources,['MyFutureDoc','Built-in spaced repetition','Flashcards']];
 export const phaseInfo=[['Content review','Learn the outline','sage',50],['Targeted practice','Turn gaps into reps','gold',30],['Full-lengths','Rehearse test day','lavender',20]];
 export const sampleExam='AAMC Sample Test (Unscored)';
 export const id=()=>globalThis.crypto?.randomUUID?.()??Math.random().toString(36).slice(2);
@@ -22,11 +24,27 @@ export const total=(xs)=>scoreOK(xs)?xs.reduce((a,x)=>a+Number(x),0):null;
 export const avg=(n,d)=>d>0?Math.round(n*100/d):null;
 export const sum=(a,f)=>a.reduce((s,x)=>s+(Number(f(x))||0),0);
 export const phaseAt=(cfg,d)=>{const len=Math.max(1,daysBetween(cfg.start,cfg.exam));const x=daysBetween(cfg.start,d)/len;return x<(len<56?.35:.5)?0:x<(len<56?.68:.8)?1:2};
-export const owned=(c,k)=>c.resources[k]==='Owned';
+export const hasSourceSelection=c=>Array.isArray(c.selectedSources);
+const sourceName=key=>toolFor('',key).name;
+export const owned=(c,k)=>hasSourceSelection(c)?c.selectedSources.includes(k):c.resources[k]==='Owned';
+export const sourcesForEdit=c=>hasSourceSelection(c)?c.selectedSources:sourceOptions.map(([key])=>key).filter(key=>key==='MyFutureDoc'||owned(c,key));
+export function sourceSelected(config,source){
+  return !hasSourceSelection(config)||config.selectedSources.some(key=>sourceName(key)===sourceName(source));
+}
+export function scheduledTasks(config,tasks){
+  if(!hasSourceSelection(config))return tasks;
+  const exams=new Map(tasks.filter(t=>t.type==='Full-length').map(t=>[t.milestone??Number(t.id.match(/^fl-(\d+)$/)?.[1]),t.source]));
+  return tasks.filter(t=>{
+    if(t.type==='Diagnostic')return true; // Exam 0 is configured separately in Manage Plan.
+    if(t.type==='Exam review'&&t.source==='Missed questions')return sourceSelected(config,exams.get(Number(t.id.match(/^review-(\d+)$/)?.[1])));
+    return sourceSelected(config,t.source);
+  }).map(t=>t.optional?.some(r=>!sourceSelected(config,r.source))?{...t,optional:t.optional.filter(r=>sourceSelected(config,r.source))}:t);
+}
+const canScheduleCards=c=>!hasSourceSelection(c)||owned(c,'MyFutureDoc');
 export function validateSchedule(cfg){return !!(cfg.start&&cfg.exam&&daysBetween(cfg.start,cfg.exam)>0&&daysBetween(cfg.start,cfg.exam)<=730&&Number.isInteger(+cfg.target)&&cfg.target>=472&&cfg.target<=528&&cfg.hours>=1&&cfg.hours<=80&&cfg.days.length&&String(cfg.blackouts||'').split(/[,\s]+/).filter(Boolean).every(d=>/^\d{4}-\d\d-\d\d$/.test(d)&&!isNaN(date(d))&&iso(date(d))===d));}
 export function sectionGoal(goal){let rem=goal-472;return sections.map((_,i)=>118+Math.floor(rem/4)+(i<rem%4?1:0));}
 function examSource(cfg,index,last){if(owned(cfg,'AAMC')&&(index>=last-1||!owned(cfg,'Blueprint')&&!owned(cfg,'Altius')))return `AAMC Practice Exam ${Math.min(5,index)}`;if(owned(cfg,'Blueprint'))return `Blueprint FL ${index}`;if(owned(cfg,'Altius'))return `Altius FL ${index}`;return `Full-length ${index} · source TBD`;}
-export function resourceUnits(cfg){const all=Object.keys(cfg.resources).filter(k=>owned(cfg,k)&&catalog[k]);const primary=cfg.primary&&all.includes(cfg.primary)?cfg.primary:all[0];return primary?catalog[primary].map((u,i)=>({...u,key:`${primary}-${i}`,source:primary,tags:u.tags??[u.cat],optional:all.flatMap(k=>k!==primary?[catalog[k].find(r=>r.cat===u.cat)].filter(Boolean).map(r=>({...r,source:k})):[])})):[];}
+export function resourceUnits(cfg){const all=(cfg.selectedSources??Object.keys(cfg.resources)).filter(k=>owned(cfg,k)&&Object.hasOwn(catalog,k));const primary=cfg.primary&&all.includes(cfg.primary)?cfg.primary:all[0];return primary?catalog[primary].map((u,i)=>({...u,key:`${primary}-${i}`,source:primary,tags:u.tags??[u.cat],optional:all.flatMap(k=>k!==primary?[catalog[k].find(r=>r.cat===u.cat)].filter(Boolean).map(r=>({...r,source:k})):[])})):[];}
 export function buildPlan(cfg,prior=[],now=iso()){
   if(!validateSchedule(cfg))return [];
   const time=daysBetween(cfg.start,cfg.exam), dayList=Array.from({length:time},(_,i)=>addDays(cfg.start,i));
@@ -35,12 +53,14 @@ export function buildPlan(cfg,prior=[],now=iso()){
   const schedule=dayList.filter(isStudy); if(!schedule.length)return [];
   const active=schedule.filter(d=>d>=now||now<=cfg.start);
   const effective=active.length?active:schedule;
-  const preserved=prior.filter(t=>t.manual||t.status==='Done'||(t.type!=='Diagnostic'&&active.length&&t.date<effective[0]));
+  const preserved=prior.filter(t=>t.manual||t.status==='Done'||(hasSourceSelection(cfg)&&t.status==='Partial')||(t.type!=='Diagnostic'&&active.length&&t.date<effective[0]));
   const seen=new Set(preserved.map(t=>t.id));
   const tasks=[...preserved];
+  const scheduledPrior=scheduledTasks(cfg,preserved);
+  const scheduledIds=new Set(scheduledPrior.map(t=>t.id));
   const put=(d,key,title,type,minutes,extra={})=>{const id=`${key}`;if(!seen.has(id)){seen.add(id);tasks.push({id,date:d,title,type,minutes,phase:phaseAt(cfg,d),source:'',cat:'',status:'To do',note:'',...extra});}};
   if(!scoreOK(cfg.diagnostic?.scores)){
-    const d=effective[0]; put(d,'diagnostic','Take Exam 0 · diagnostic','Diagnostic',450,{source:cfg.diagnostic?.name||sampleExam});put(d,`${d}-cards`,'Starter flashcard review','Flashcards',15,{source:'MyFutureDoc',newCards:10});return tasks;
+    const d=effective[0]; put(d,'diagnostic','Take Exam 0 · diagnostic','Diagnostic',450,{source:cfg.diagnostic?.name||sampleExam});if(canScheduleCards(cfg))put(d,`${d}-cards`,'Starter flashcard review','Flashcards',15,{source:'MyFutureDoc',newCards:10});return tasks;
   }
   const diagDate=cfg.diagnostic.date||cfg.start;
   put(diagDate,'diagnostic','Exam 0 · diagnostic','Diagnostic',450,{source:cfg.diagnostic.name,status:'Done',actual:450});
@@ -60,15 +80,17 @@ export function buildPlan(cfg,prior=[],now=iso()){
   const byWeek=Object.groupBy(effective,weekOf);
   const fls=new Map(); const flWeeks=Object.entries(byWeek).map(([w,ds])=>[w,ds.filter(d=>phaseAt(cfg,d)===2&&daysBetween(d,cfg.exam)>=5)]).filter(([,ds])=>ds.length);
   if(time<56&&flWeeks.length===0){const day=effective.findLast(d=>daysBetween(d,cfg.exam)>=5);if(day)flWeeks.push([weekOf(day),[day]]);}
-  const usedExams=preserved.filter(t=>t.type==='Full-length');
-  for(const [w,ds] of flWeeks.slice(-5)){
-    if(budget-sum(preserved.filter(t=>weekOf(t.date)===w&&t.type!=='Diagnostic'),t=>t.minutes)<450||usedExams.some(t=>weekOf(t.date)===w))continue;
+  const usedExams=scheduledPrior.filter(t=>t.type==='Full-length');
+  const examOffset=Math.max(0,...preserved.filter(t=>t.type==='Full-length').map(t=>t.milestone??(Number(t.id.match(/^fl-(\d+)$/)?.[1])||0)));
+  const canScheduleExams=!hasSourceSelection(cfg)||['AAMC','Blueprint','Altius'].some(k=>owned(cfg,k));
+  for(const [w,ds] of canScheduleExams?flWeeks.slice(-5):[]){
+    if(budget-sum(scheduledPrior.filter(t=>weekOf(t.date)===w&&t.type!=='Diagnostic'),t=>t.minutes)<450||usedExams.some(t=>weekOf(t.date)===w))continue;
     const weekDays=byWeek[w];const chosen=ds.findLast(d=>weekDays.some(next=>next>d))??ds.at(-1);fls.set(chosen,0);
   }
-  [...fls.keys()].forEach((d,i)=>fls.set(d,i+1+usedExams.length));
-  const reviews=new Map();for(const [d,i] of fls){const next=effective.find(x=>x>d&&!fls.has(x));if(next)reviews.set(next,i);}
+  [...fls.keys()].forEach((d,i)=>fls.set(d,i+1+examOffset));
+  const reviews=new Map();for(const [d,i] of fls){const next=effective.find(x=>x>d&&!fls.has(x)&&!reviews.has(x));if(next)reviews.set(next,i);}
   const caps=new Map();for(const [w,ds] of Object.entries(byWeek)){
-    const committed=sum(preserved.filter(t=>weekOf(t.date)===w&&t.type!=='Diagnostic'),t=>t.minutes);
+    const committed=sum(scheduledPrior.filter(t=>weekOf(t.date)===w&&t.type!=='Diagnostic'),t=>t.minutes);
     const fl=ds.some(d=>fls.has(d));const available=Math.max(0,budget-committed-(fl?450:0));
     const ordinary=ds.filter(d=>!fls.has(d));const load=ordinary.length?Math.floor(available/ordinary.length):0;
     for(const d of ds)caps.set(d,fls.has(d)?450:Math.min(base,load));
@@ -76,14 +98,17 @@ export function buildPlan(cfg,prior=[],now=iso()){
   let cursor=0;const topicOffset={};
   for(const d of effective){
     let remain=caps.get(d);const p=phaseAt(cfg,d);const section=interleave[cursor++%interleave.length];const pool=catPools[section];const c=pool[(topicOffset[section]=(topicOffset[section]??-1)+1)%pool.length];
-    if(fls.has(d)){const i=fls.get(d);put(d,`fl-${i}`,`Full-length ${i}`,'Full-length',450,{source:examSource(cfg,i,fls.size+usedExams.length),milestone:i});continue;}
-    const block=(key,title,type,n,extra)=>{if(n<5||remain<n||seen.has(key))return false;put(d,key,title,type,n,extra);remain-=n;return true;};
+    if(fls.has(d)){const i=fls.get(d);put(d,`fl-${i}`,`Full-length ${i}`,'Full-length',450,{source:examSource(cfg,i,fls.size+examOffset),milestone:i});continue;}
+    const block=(key,title,type,n,extra)=>{
+      // Keep the link to hidden saved work without blocking its replacement.
+      const taskKey=seen.has(key)&&!scheduledIds.has(key)?`${key}:${sourceName(extra.source)}`:key;
+      if(n<5||remain<n||seen.has(taskKey))return false;put(d,taskKey,title,type,n,extra);remain-=n;return true;};
     const cardCap={None:20,Some:40,Daily:80}[cfg.anki]||20;
     const newCards=Math.min(cardCap,Math.max(5,Math.ceil(1400/Math.max(1,Math.ceil(time*(time<56?.35:.5)*cfg.days.length/7))*(1+(weak[section]-6)/35))));
-    const cardTime=Math.min(25,Math.max(5,Math.floor(remain*.24)));block(`${d}-cards`,'Spaced repetition · daily review','Flashcards',cardTime,{source:'MyFutureDoc',cat:c.id,newCards:p===2?Math.min(10,newCards):newCards});
-    if(reviews.has(d))block(`review-${reviews.get(d)}`,`Review Full-length ${reviews.get(d)}`,'Exam review',Math.min(90,Math.floor(remain*.65)),{source:'Missed questions'});
+    const cardTime=Math.min(25,Math.max(5,Math.floor(remain*.24)));if(canScheduleCards(cfg))block(`${d}-cards`,'Spaced repetition · daily review','Flashcards',cardTime,{source:'MyFutureDoc',cat:c.id,newCards:p===2?Math.min(10,newCards):newCards});
+    if(reviews.has(d))block(`review-${reviews.get(d)}`,`Review Full-length ${reviews.get(d)}`,'Exam review',Math.min(90,Math.floor(remain*.65)),{source:examSource(cfg,reviews.get(d),fls.size+examOffset)});
     const carsTime=weak.CARS>=Math.max(...Object.values(weak))?25:15;
-    if(remain>=carsTime+10)block(`${d}-cars`,'Timed CARS passage','CARS',carsTime,{source:owned(cfg,'Jack Westin')?'Jack Westin':owned(cfg,'AAMC')?'AAMC CARS':'CARS passage · own source'});
+    if(remain>=carsTime+10&&(!hasSourceSelection(cfg)||owned(cfg,'Jack Westin')||owned(cfg,'AAMC')))block(`${d}-cars`,'Timed CARS passage','CARS',carsTime,{source:owned(cfg,'Jack Westin')?'Jack Westin':owned(cfg,'AAMC')?'AAMC CARS':'CARS passage · own source'});
     let count=0;
     if(p===0){
       while(remain>=15&&count<2){
@@ -93,9 +118,9 @@ export function buildPlan(cfg,prior=[],now=iso()){
         block(match.key,match.title,'Content',match.minutes,{cat:match.cat,tags:match.tags,source:match.source,location:match.location,url:match.url,optional:match.optional,unitKey:match.unitKey,partCount:match.partCount});count++;
       }
       // Leave long units intact. Allocate short gaps to related retrieval instead of falsely marking coverage.
-      if(!count&&remain>=15&&!units.length)block(`${d}-outline`,`Outline review · ${c.label}`,'Content',Math.min(55,Math.floor(remain*.65)),{source:'AAMC outline',cat:c.id});
+      if(!count&&remain>=15&&!units.length&&(!hasSourceSelection(cfg)||owned(cfg,'AAMC')))block(`${d}-outline`,`Outline review · ${c.label}`,'Content',Math.min(55,Math.floor(remain*.65)),{source:'AAMC outline',cat:c.id});
     }
-    if(remain>=10){const source=p===2&&owned(cfg,'AAMC')?'AAMC Section Bank':owned(cfg,'UWorld')?'UWorld':owned(cfg,'AAMC')?'AAMC Question Pack':'Practice set · own source';const skill=cursor%7===0;const duration=p===0?Math.min(remain,45):remain;block(`${d}-practice`,skill?'Research design & data practice':`${p===0?'Retrieval set':'Timed practice'} · ${c.label}`,'Practice',duration,{source,cat:c.id,questions:Math.max(4,Math.round(duration/3)),skill:skill?'3 · Research design':''});}
+    if(remain>=10&&(!hasSourceSelection(cfg)||owned(cfg,'UWorld')||owned(cfg,'AAMC'))){const source=p===2&&owned(cfg,'AAMC')?'AAMC Section Bank':owned(cfg,'UWorld')?'UWorld':owned(cfg,'AAMC')?'AAMC Question Pack':'Practice set · own source';const skill=cursor%7===0;const duration=p===0?Math.min(remain,45):remain;block(`${d}-practice`,skill?'Research design & data practice':`${p===0?'Retrieval set':'Timed practice'} · ${c.label}`,'Practice',duration,{source,cat:c.id,questions:Math.max(4,Math.round(duration/3)),skill:skill?'3 · Research design':''});}
   }
   return sorted(tasks);
 }
@@ -110,9 +135,11 @@ export const readiness=(a)=>a==null?['Unmeasured','neutral']:a>=70?['At goal','g
 export const milestoneStatus=(score,goal)=>score==null||goal==null?['Pending','neutral']:score>goal?['Ahead','green']:score===goal?['On track','blue']:['Behind','red'];
 export function milestones(state){
   const {config:c,tasks,logs}=state;const baseline=total(c.diagnostic.scores);if(baseline==null)return [];
-  const exams=tasks.filter(t=>t.type==='Full-length').sort((a,b)=>a.date.localeCompare(b.date));const max=exams.length+1;const goals=sectionGoal(+c.target);
+  const scheduled=new Set(scheduledTasks(c,tasks).map(t=>t.id));
+  const scores=new Map(logs.exams.map(r=>[r.link,r]));
+  const exams=tasks.filter(t=>t.type==='Full-length'&&(scheduled.has(t.id)||t.status==='Done'||scores.has(t.id))).sort((a,b)=>a.date.localeCompare(b.date));const max=exams.length+1;const goals=sectionGoal(+c.target);
   const output=[{id:'exam-0',date:c.diagnostic.date||c.start,label:'Exam 0',source:c.diagnostic.name,actual:baseline,goal:baseline,scores:c.diagnostic.scores,sectionGoals:c.diagnostic.scores}];
-  exams.forEach((t,i)=>{const ratio=(i+1)/max;const row=logs.exams.find(r=>r.link===t.id);output.push({id:t.id,date:t.date,label:`FL ${i+1}`,source:t.source,actual:total(row?.scores),goal:Math.round(baseline+(c.target-baseline)*ratio),scores:row?.scores,sectionGoals:goals.map((g,j)=>Math.round(+c.diagnostic.scores[j]+(g-c.diagnostic.scores[j])*ratio))});});
+  exams.forEach((t,i)=>{const ratio=(i+1)/max;const row=scores.get(t.id);output.push({id:t.id,date:t.date,label:`FL ${i+1}`,source:t.source,actual:total(row?.scores),goal:Math.round(baseline+(c.target-baseline)*ratio),scores:row?.scores,sectionGoals:goals.map((g,j)=>Math.round(+c.diagnostic.scores[j]+(g-c.diagnostic.scores[j])*ratio))});});
   output.push({id:'test',date:c.exam,label:'Test day',actual:null,goal:+c.target,sectionGoals:goals});return output;
 }
 export function categoryRows(state){
@@ -157,7 +184,7 @@ export function demo(now=iso()){
 export function weekStats(tasks,week){const ts=tasks.filter(t=>weekOf(t.date)===week);const eligible=ts.filter(t=>t.type!=='Diagnostic');const planned=sum(eligible,t=>t.minutes);const logged=sum(eligible,t=>t.actual??(t.status==='Done'?t.minutes:0));return {planned,logged,done:eligible.filter(t=>t.status==='Done').length,count:eligible.length,rate:avg(eligible.filter(t=>t.status==='Done').length,eligible.length)};}
 export function paceState(state,now=iso()){
   const ms=milestones(state).filter(m=>m.label.startsWith('FL')&&m.actual!=null);const last=ms.at(-1);
-  const recent=state.tasks.filter(t=>t.date>=addDays(now,-7)&&t.date<now&&t.type!=='Diagnostic'&&!t.carriedTo);
+  const recent=scheduledTasks(state.config,state.tasks).filter(t=>t.date>=addDays(now,-7)&&t.date<now&&t.type!=='Diagnostic'&&!t.carriedTo);
   const complete=avg(recent.filter(t=>t.status==='Done').length,recent.length);
   const backlog=recent.filter(t=>t.type==='Flashcards'&&t.status!=='Done').length;
   const below=categoryRows(state).filter(r=>r.accuracy!=null&&r.accuracy<55).length;
@@ -169,10 +196,10 @@ export function paceState(state,now=iso()){
 export function suggestRebalance(state,now=iso()){
   const week=weekOf(now), previous=weekOf(addDays(week,-1));
   const weak=categoryRows(state).filter(x=>x.accuracy!=null&&x.accuracy<70).sort((a,b)=>(100-b.accuracy)*b.weight-(100-a.accuracy)*a.weight).slice(0,4);
-  const blackouts=(state.config.blackouts||'').split(/[,\s]+/);const projected=state.tasks.map(t=>({...t}));const changes=[];
-  const future=Array.from({length:7},(_,i)=>addDays(now,i)).filter(d=>d>=state.config.start&&d<state.config.exam&&state.config.days.includes(date(d).getDay())&&!blackouts.includes(d)&&!state.tasks.some(t=>t.date===d&&['Full-length','Diagnostic'].includes(t.type)));
-  for(const c of weak){const slot=projected.find(t=>future.includes(t.date)&&t.status==='To do'&&t.type==='Practice'&&!t.manual&&!t.rebalanced&&t.cat!==c.id&&!projected.some(l=>(l.studyDay||l.date)===(t.studyDay||t.date)&&(l.type==='Content'||(l.type==='Flashcards'&&l.status!=='To do'))));if(!slot)continue;
+  const blackouts=(state.config.blackouts||'').split(/[,\s]+/);const projected=state.tasks.map(t=>({...t}));const eligible=scheduledTasks(state.config,projected);const allowed=new Set(eligible.map(t=>t.id));const changes=[];
+  const future=Array.from({length:7},(_,i)=>addDays(now,i)).filter(d=>d>=state.config.start&&d<state.config.exam&&state.config.days.includes(date(d).getDay())&&!blackouts.includes(d)&&!eligible.some(t=>t.date===d&&['Full-length','Diagnostic'].includes(t.type)));
+  for(const c of weak){const slot=projected.find(t=>allowed.has(t.id)&&future.includes(t.date)&&t.status==='To do'&&t.type==='Practice'&&!t.manual&&!t.rebalanced&&t.cat!==c.id&&!eligible.some(l=>(l.studyDay||l.date)===(t.studyDay||t.date)&&(l.type==='Content'||(l.type==='Flashcards'&&l.status!=='To do'))));if(!slot)continue;
     const skillMiss=state.logs.missed.some(r=>r.cat===c.id&&r.skill&&r.skill!==skills[0]);slot.title=`${skillMiss?'Reasoning drill':'Targeted practice'} · ${c.label}`;slot.cat=c.id;slot.rebalanced=true;changes.push({kind:'Refocus',date:slot.date,title:slot.title,minutes:slot.minutes});
   }
-  return {week,previous,current:weekStats(state.tasks,week),last:weekStats(state.tasks,previous),weak,changes,tasks:sorted(projected)};
+  return {week,previous,current:weekStats(eligible,week),last:weekStats(eligible,previous),weak,changes,tasks:sorted(projected)};
 }
