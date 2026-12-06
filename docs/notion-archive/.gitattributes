@@ -1,0 +1,4 @@
+* -text
+*.csv whitespace=cr-at-eol
+# Preserve trailing spaces in source-exported record titles.
+databases/*/records/*.md whitespace=-blank-at-eol

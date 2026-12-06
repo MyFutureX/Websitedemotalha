@@ -1,0 +1,47 @@
+<database url="https://app.notion.com/p/04a0ec8fcb9b82e1a75e8167172d22a1" inline="true">
+The title of this Database is: Inspiration/Competitors
+<ancestor-path>
+<parent-page url="https://app.notion.com/p/bae0ec8fcb9b8296941b8140590c9513" title="Inspiration/Competitors"/>
+<ancestor-2-page url="https://app.notion.com/p/a0c0ec8fcb9b83e183af81c370ae6c20" title="My Future"/>
+</ancestor-path>
+Here are the Database's Data Sources:
+You can use the "fetch" tool on the URL of any Data Source to see its full schema configuration.
+<data-sources>
+<data-source url="collection://5d90ec8f-cb9b-8349-b573-87bf9bc7737c">
+The title of this Data Source is: Inspiration/Competitors
+
+Here is the database's configurable state:
+Properties with `readOnly: true` are synced or system-managed. Do not try to update their values with page update tools.
+<data-source-state>
+{"name":"Inspiration/Competitors","schema":{"Features":{"description":"","name":"Features","type":"text"},"Good":{"description":"","name":"Good","type":"text"},"Multi-select":{"description":"","name":"Multi-select","options":[{"color":"red","description":"","name":"MCAT Tool","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/eVlWYw/Y2I1OWQ1MzAtMTAzMy00NDIxLWEyOTMtZTdlNTk0NDIyNzU4"},{"color":"gray","description":"","name":"Content","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/eVlWYw/NDdmODQ1OTAtZDA3Zi00ZjdiLTgyMDctMDM5NGQ4NDdjMTVm"},{"color":"green","description":"","name":"Buisness Inspo","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/eVlWYw/N2VlNDQ2ZTAtY2Q1ZS00MjFiLWExMDMtMjg3ZTAwOTA1M2I0"},{"color":"blue","description":"","name":"DAT Tool","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/eVlWYw/Y2VmOGU2ZTYtZmE2MS00MjUyLTgyM2YtODY3MWQ4NThiOWU1"},{"color":"purple","description":"","name":"LSAT Tool","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/eVlWYw/NWM3OThlYmYtYmIwYi00MWE1LWI1Y2QtYTM5ZDFlNWI5ODIz"},{"color":"yellow","description":"","name":"Research","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/eVlWYw/YTU2NmI2YjUtODA2MC00MWM1LTk5NzktYWU3MWRjMDIyZjA5"}],"type":"multi_select"},"Name":{"description":"","name":"Name","type":"title"},"Pillar overlap":{"description":"Which My Future X MVP pillars it competes with or informs","name":"Pillar overlap","options":[{"color":"blue","description":"","name":"Planner / Predictor","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/S1s9Pw/ZWExNTVkZDMtYjc2OC00M2VjLTg3ZmYtZjY2YTcwOTY4OTY4"},{"color":"purple","description":"","name":"Flashcards","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/S1s9Pw/MjAwYWZiY2YtNmIwMi00NTYyLWI0ODctZDMwM2U1NzFiNWIz"},{"color":"red","description":"","name":"Screen time","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/S1s9Pw/ZDg2Y2QxOWMtNjM0OC00NTczLWI3ZTItYjA4NDRkZGU2NDg5"},{"color":"pink","description":"","name":"Future-self agent","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/S1s9Pw/OTU0YTRkOWMtZjE4Ny00M2IzLWE1YTItYWNmZjYyMDU5M2Vm"},{"color":"green","description":"","name":"Accountability / Referrals","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/S1s9Pw/NTFjMmIxNjAtYjYyNi00MDEyLTkzMzItMjhlNWJlYTFkYTMw"},{"color":"brown","description":"","name":"Practice / Content","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/S1s9Pw/Y2UzYzNiNWQtOWRlNi00NzZmLWI2MjAtZDJmZWI5YTVhYjMy"}],"type":"multi_select"},"Platforms":{"description":"","name":"Platforms","options":[{"color":"blue","description":"","name":"iOS","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/d1leXQ/ODMzMzI0ODAtNmI3YS00ODUzLTk0YzUtMGM3OWRkMjZjZDVl"},{"color":"green","description":"","name":"Android","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/d1leXQ/MzE2NDBiNjAtZDU4Zi00NTY0LThhOTItNjE5ZmJhY2NhMTE2"},{"color":"gray","description":"","name":"Web","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/d1leXQ/NGIwNzI2ZDAtODgzYy00YTlmLWExMDUtYWRjODIzZTk1MGEy"},{"color":"brown","description":"","name":"Desktop","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/d1leXQ/Njk0MzZkMDMtOTAxYi00MjcwLWFjNjMtNWY5ODZhMzAwM2Y3"},{"color":"yellow","description":"","name":"Chrome extension","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/d1leXQ/ZDliNzgzM2QtNDljZS00OTRjLTlkN2EtNzBmMzI4ZWQwMjNj"},{"color":"orange","description":"","name":"Live / human","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/d1leXQ/NzhiZjcxNjktMDY2MC00OTBjLTg2YTUtYjA5MDUzMWVkNGM2"},{"color":"pink","description":"","name":"iMessage / SMS","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/d1leXQ/YzU0YmMxOGQtNTA5Yy00MWIzLThkZWEtZmQzODdlODAzZDAw"}],"type":"multi_select"},"Pricing":{"description":"","name":"Pricing","type":"text"},"Priority":{"description":"MCAT-only for now. Ranked by Competitors: how closely it overlaps My Future X right now","name":"Priority","options":[{"color":"red","description":"","name":"1 Closest overlap","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/WGllVA/YmFlYWQwNWYtZjJlMy00MTJkLTg3ZDktYmZhNGMxZTI1OWJm"},{"color":"orange","description":"","name":"2 Pillar benchmark","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/WGllVA/NDJmNmIwMTItYTc0MS00N2ViLTkyZmMtZDU1MjRkNGQyNTg4"},{"color":"yellow","description":"","name":"3 Watch","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/WGllVA/YmI5NjUzZWQtNGIwNC00YzQ1LTk1MTEtNWNkYmJmMjRkNzM0"},{"color":"gray","description":"","name":"Later (not MCAT)","url":"collectionPropertyOption://5d90ec8f-cb9b-8349-b573-87bf9bc7737c/WGllVA/MmI1OWQxYzctYmMxYi00OTE5LWE4ZjktZmE3NzQzNTIwYjhj"}],"type":"select"},"Screens":{"description":"","name":"Screens","type":"text"},"Weak spots":{"description":"","name":"Weak spots","type":"text"},"Why it matters":{"description":"Why this competitor matters for My Future X (MCAT)","name":"Why it matters","type":"text"},"link":{"description":"","name":"link","type":"url"}},"url":"collection://5d90ec8f-cb9b-8349-b573-87bf9bc7737c"}
+</data-source-state>
+
+Here is the SQLite table definition for this data source.
+<sqlite-table>
+CREATE TABLE IF NOT EXISTS "collection://5d90ec8f-cb9b-8349-b573-87bf9bc7737c" (
+	url TEXT UNIQUE,
+	createdTime TEXT, -- ISO-8601 datetime string, automatically set. This is the canonical time for when the page was created.
+	"Why it matters" TEXT,
+	"Pillar overlap" TEXT, -- JSON array with zero or more of ["Planner / Predictor", "Flashcards", "Screen time", "Future-self agent", "Accountability / Referrals", "Practice / Content"]
+	"Weak spots" TEXT,
+	"Pricing" TEXT,
+	"Priority" TEXT, -- one of ["1 Closest overlap", "2 Pillar benchmark", "3 Watch", "Later (not MCAT)"]
+	"Good" TEXT,
+	"Features" TEXT,
+	"Screens" TEXT,
+	"Platforms" TEXT, -- JSON array with zero or more of ["iOS", "Android", "Web", "Desktop", "Chrome extension", "Live / human", "iMessage / SMS"]
+	"Multi-select" TEXT, -- JSON array with zero or more of ["MCAT Tool", "Content", "Buisness Inspo", "DAT Tool", "LSAT Tool", "Research"]
+	"link" TEXT,
+	"Name" TEXT
+)
+</sqlite-table>
+</data-source>
+</data-sources>
+Here are the Database's Views:
+You can use the "fetch" tool on the URL of any View to see its full configuration.
+<views>
+<view url="view://0840ec8f-cb9b-83f6-9333-0802342678df">
+{"columnWidths":{"Multi-select":200,"Name":280,"link":200},"dataSourceUrl":"collection://5d90ec8f-cb9b-8349-b573-87bf9bc7737c","displayProperties":["Name","Multi-select","link","Good","Features","Pillar overlap","Platforms","Pricing","Priority","Screens","Weak spots","Why it matters"],"name":"","type":"table"}
+</view>
+</views>
+</database>
