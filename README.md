@@ -1,32 +1,31 @@
 # MyFutureDoc — MCAT study workbook
 
-A desktop-first Next.js App Router planner and spreadsheet-style tracker for MCAT study. The TypeScript app shell loads the existing React workbook in the browser, where its local data lives.
+A desktop-first React/Vite planner and spreadsheet-style tracker for MCAT study.
 
 ## Run locally
 
-1. Install Node.js 22 LTS (npm is included), then open a terminal in the project folder.
-2. Install dependencies and start the development server:
+1. Install Node.js 22 LTS (npm is included).
+2. Open a terminal in the project folder (the one containing `package.json`) and install dependencies:
 
    ```bash
    npm ci
-   npm run dev
    ```
 
-3. Keep the terminal running and open [http://localhost:3000/](http://localhost:3000/) in your browser.
-4. In a second terminal in the project folder, run the tests and create a production build:
+3. Start the dev server:
+
+   ```bash
+   npm run dev -- --host 127.0.0.1 --port 4238 --strictPort
+   ```
+
+4. Keep that terminal running and open [http://localhost:4238/](http://localhost:4238/) in your browser.
+5. To run tests or make a production build, use a second terminal in the same folder:
 
    ```bash
    npm test
    npm run build
    ```
 
-5. Stop the development server before starting the production build on the same port:
-
-   ```bash
-   npm start
-   ```
-
-   Open [http://localhost:3000/](http://localhost:3000/) again. Data is scoped to the browser origin: use the same hostname and port to see an existing local workbook. To match the previous Vite setup, run `npm run dev -- --hostname 127.0.0.1 --port 4238` and open [http://localhost:4238/](http://localhost:4238/).
+   The production build goes to `dist/`.
 
 ## Using the planner and tracker
 
