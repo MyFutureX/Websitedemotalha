@@ -1,0 +1,674 @@
+[
+  [
+    "1A",
+    "Amino Acid Structure"
+  ],
+  [
+    "1A",
+    "The Peptide Bond"
+  ],
+  [
+    "1A",
+    "Levels of Protein Structure"
+  ],
+  [
+    "1A",
+    "Non-enzymatic Proteins"
+  ],
+  [
+    "1A",
+    "Enzyme Basics"
+  ],
+  [
+    "1A",
+    "Common cofactors and coenzymes"
+  ],
+  [
+    "1A",
+    "Enzyme Kinetics"
+  ],
+  [
+    "1A",
+    "Enzyme Cooperativity and Binding Curves"
+  ],
+  [
+    "1A",
+    "Enzyme Inhibitors"
+  ],
+  [
+    "1B",
+    "Nucleic Acid Structure and Function"
+  ],
+  [
+    "1B",
+    "Cell Replication vs. Central Dogma"
+  ],
+  [
+    "1B",
+    "DNA Replication and the Cell Cycle"
+  ],
+  [
+    "1B",
+    "Eukaryote Gene Expression"
+  ],
+  [
+    "1B",
+    "Prokaryotes Gene Expression"
+  ],
+  [
+    "1B",
+    "DNA Repair, Mutations, and Cancer"
+  ],
+  [
+    "1B",
+    "Biotechnology Lab Techniques"
+  ],
+  [
+    "1C",
+    "Population Probabilities - Hardy-Weinberg"
+  ],
+  [
+    "1C",
+    "Inheritance Patterns & Probabilities"
+  ],
+  [
+    "1C",
+    "Evolution Terms"
+  ],
+  [
+    "1C",
+    "Meiosis and Types of Inherited Mutations"
+  ],
+  [
+    "1D",
+    "Identify the 13 metabolic pathways and key features"
+  ],
+  [
+    "1D",
+    "Steps & Regulation of Aerobic Respiration"
+  ],
+  [
+    "1D",
+    "Key steps and regulation of Fat & Protein Metabolism"
+  ],
+  [
+    "1D",
+    "Hormonal Regulation and Integration of Metabolism"
+  ],
+  [
+    "1D",
+    "Structures of Metabolism (Macromolecules, key regulators)"
+  ],
+  [
+    "1D",
+    "Bioenergetics (Thermodyamics & ATP function)"
+  ],
+  [
+    "2A",
+    "Membrane-Bound Organelles & Functions of Eukaryotic Cells"
+  ],
+  [
+    "2A",
+    "Cytoskeleton Structures"
+  ],
+  [
+    "2A",
+    "Plasma Membrane"
+  ],
+  [
+    "2A",
+    "Human Tissue Types"
+  ],
+  [
+    "2B",
+    "Cell Theory"
+  ],
+  [
+    "2B",
+    "Classification and Structure of Prokaryotic Cells"
+  ],
+  [
+    "2B",
+    "Genetics of Prokaryotic Cells"
+  ],
+  [
+    "2B",
+    "Growth and Physiology of Prokaryotic Cells"
+  ],
+  [
+    "2B",
+    "Viral Life Cycle"
+  ],
+  [
+    "2B",
+    "Virus Structure & Types"
+  ],
+  [
+    "2C",
+    "Embryogenesis & Cell Development"
+  ],
+  [
+    "2C",
+    "Mitosis"
+  ],
+  [
+    "2C",
+    "Reproductive System Features"
+  ],
+  [
+    "3A",
+    "Endocrine System: Hormones and Their Sources"
+  ],
+  [
+    "3A",
+    "Endocrine System: Mechanisms of Hormone Action"
+  ],
+  [
+    "3A",
+    "Nerve Cell"
+  ],
+  [
+    "3A",
+    "Nervous System: Structure and Function"
+  ],
+  [
+    "3B",
+    "Circulatory System"
+  ],
+  [
+    "3B",
+    "Digestive System"
+  ],
+  [
+    "3B",
+    "Excretory System"
+  ],
+  [
+    "3B",
+    "Immune System"
+  ],
+  [
+    "3B",
+    "Lymphatic System"
+  ],
+  [
+    "3B",
+    "Muscle System"
+  ],
+  [
+    "3B",
+    "Reproductive System"
+  ],
+  [
+    "3B",
+    "Respiratory System"
+  ],
+  [
+    "3B",
+    "Skeletal System"
+  ],
+  [
+    "3B",
+    "Skin System"
+  ],
+  [
+    "4A",
+    "Force, Work & Energy, Power"
+  ],
+  [
+    "4A",
+    "Vectors and Free Body Diagrams"
+  ],
+  [
+    "4A",
+    "Kinematics Equations and Projectile Motion"
+  ],
+  [
+    "4A",
+    "Conservation of Energy"
+  ],
+  [
+    "4A",
+    "Newton's Three Laws"
+  ],
+  [
+    "4A",
+    "Friction"
+  ],
+  [
+    "4A",
+    "Reading time/velocity/distance/acceleration graphs"
+  ],
+  [
+    "4A",
+    "Simple Machines and Mechanical Advantage Definitions"
+  ],
+  [
+    "4A",
+    "Torque and Fulcrums"
+  ],
+  [
+    "4A",
+    "Incline Planes"
+  ],
+  [
+    "4A",
+    "Pulleys"
+  ],
+  [
+    "4B",
+    "Hydrostatics, Density, and Pressure"
+  ],
+  [
+    "4B",
+    "Buoyancy, Specific Gravity, and Archimedes' Principle"
+  ],
+  [
+    "4B",
+    "Fluid Dynamics: Continuity Equation and Flow"
+  ],
+  [
+    "4B",
+    "Fluid Characteristics"
+  ],
+  [
+    "4B",
+    "Bernoulli's Equation and The Venturi Effect (pitot tube)"
+  ],
+  [
+    "4B",
+    "Physiology of Circulatory System: Pressure + Flow"
+  ],
+  [
+    "4B",
+    "Temperature, Pressure, and Volume Measurements of Gases"
+  ],
+  [
+    "4B",
+    "Ideal Gas Law"
+  ],
+  [
+    "4B",
+    "Ideal Gas Law Derivatives (Charles', Boyle, Avogadro's)"
+  ],
+  [
+    "4B",
+    "Kinetic Molecular Theory of Gases"
+  ],
+  [
+    "4B",
+    "Partial Pressure and Dalton's Law"
+  ],
+  [
+    "4C",
+    "Definitions of Charge"
+  ],
+  [
+    "4C",
+    "Electrostatics Equations"
+  ],
+  [
+    "4C",
+    "Magnetism Basics & The Lorentz Force"
+  ],
+  [
+    "4C",
+    "Circuit Terms and Equations"
+  ],
+  [
+    "4C",
+    "Kirchoff's Rules, electromotive force, and work function"
+  ],
+  [
+    "4C",
+    "Electrochemical Cells"
+  ],
+  [
+    "4C",
+    "Redox Calculations"
+  ],
+  [
+    "4C",
+    "Faraday's Law and the Nernst Equation"
+  ],
+  [
+    "4C",
+    "Types of batteries"
+  ],
+  [
+    "4C",
+    "Specialized Cell how Nerve Cell uses Electrochemistry"
+  ],
+  [
+    "4D",
+    "Light waves vs. Sound Waves"
+  ],
+  [
+    "4D",
+    "Wave characteristics, pitch, and interference"
+  ],
+  [
+    "4D",
+    "Doppler Effect"
+  ],
+  [
+    "4D",
+    "Harmonics in pipes and strings"
+  ],
+  [
+    "4D",
+    "Sound Intensity"
+  ],
+  [
+    "4D",
+    "Sound Applications: ultrasounds and shockwave basics"
+  ],
+  [
+    "4D",
+    "Electromagnetic Spectrum and Photoelectric Effect"
+  ],
+  [
+    "4D",
+    "Diffraction & Diffraction Experiments"
+  ],
+  [
+    "4D",
+    "Polarization of Light"
+  ],
+  [
+    "4D",
+    "IR Spectroscopy"
+  ],
+  [
+    "4D",
+    "UV Spectroscopy"
+  ],
+  [
+    "4D",
+    "NMR Spectroscopy"
+  ],
+  [
+    "4D",
+    "MRI Basics"
+  ],
+  [
+    "4D",
+    "Optical Instruments: Mirrors and Lenses Basics"
+  ],
+  [
+    "4D",
+    "The Thin Lens Equation & Power of Lenses"
+  ],
+  [
+    "4D",
+    "Reflection vs. Refraction Equations and Rules"
+  ],
+  [
+    "4D",
+    "Multiple Lens System Basics"
+  ],
+  [
+    "4D",
+    "Hyperopia, Myopia and Aberrations"
+  ],
+  [
+    "4E",
+    "Atomic Structure and Models"
+  ],
+  [
+    "4E",
+    "Electronic Configuration & Quantum Numbers"
+  ],
+  [
+    "4E",
+    "Radioactive Decay"
+  ],
+  [
+    "4E",
+    "Stoichiometry and Molar Conversions"
+  ],
+  [
+    "4E",
+    "The Periodic Table Classification and Trends"
+  ],
+  [
+    "4E",
+    "Chemical Properties of Atoms"
+  ],
+  [
+    "5A",
+    "Solubility and Ksp"
+  ],
+  [
+    "5A",
+    "The Common Ion Effect"
+  ],
+  [
+    "5A",
+    "Ions in Solutions and Common Ionic Formulas"
+  ],
+  [
+    "5A",
+    "Acid/Base Definitions and Values"
+  ],
+  [
+    "5A",
+    "The Henderson-Hasselbalch Equation"
+  ],
+  [
+    "5A",
+    "Titrations and Buffers"
+  ],
+  [
+    "5B",
+    "Molecular Bonds"
+  ],
+  [
+    "5B",
+    "Intermolecular Forces"
+  ],
+  [
+    "5B",
+    "Lewis Dot Formulas and Formal Charge"
+  ],
+  [
+    "5B",
+    "VSPER Theory & Hybridization"
+  ],
+  [
+    "5B",
+    "Isomer Categories"
+  ],
+  [
+    "5B",
+    "Chiral Center and Absolute/Relative Configuration"
+  ],
+  [
+    "5B",
+    "Projection Types & Uses (Fischer, Newman, Haworth, Chair)"
+  ],
+  [
+    "5C",
+    "Extraction Basics"
+  ],
+  [
+    "5C",
+    "Distillation Basics"
+  ],
+  [
+    "5C",
+    "Chromatography Basics"
+  ],
+  [
+    "5C",
+    "Paper Chromatography, TLC, and HPLC"
+  ],
+  [
+    "5C",
+    "Column Chromatography Types"
+  ],
+  [
+    "5C",
+    "Percent Yield Practice *4E Overlap"
+  ],
+  [
+    "5D",
+    "Reactivity Rules for Organic Reactions"
+  ],
+  [
+    "5D",
+    "Types of Organic Reactions"
+  ],
+  [
+    "5D",
+    "Nomenclature rules: IUPAC & Common Names"
+  ],
+  [
+    "5D",
+    "Common organic structures and functional groups"
+  ],
+  [
+    "5D",
+    "Features & Reagents of common reaction types"
+  ],
+  [
+    "5D",
+    "Macromolecule Structures (AA, Nucleotides, Carbs, Lipids)"
+  ],
+  [
+    "5E",
+    "Thermodynamics vs. Kinetics Essentials"
+  ],
+  [
+    "5E",
+    "Rate Laws"
+  ],
+  [
+    "5E",
+    "Thermodynamic Laws and Equations"
+  ],
+  [
+    "5E",
+    "Electrochemical Cells (Galvanic/Voltaic & Electrolytic)"
+  ],
+  [
+    "5E",
+    "Thermodynamics and Metabolism"
+  ],
+  [
+    "5E",
+    "Types of Systems and Functions"
+  ],
+  [
+    "5E",
+    "Calorimetry"
+  ],
+  [
+    "6A",
+    "Sensation & Perception"
+  ],
+  [
+    "6A",
+    "Vision & Hearing"
+  ],
+  [
+    "6B",
+    "Cognition"
+  ],
+  [
+    "6B",
+    "Consciousness"
+  ],
+  [
+    "6B",
+    "Memory & Attention"
+  ],
+  [
+    "6B",
+    "Language"
+  ],
+  [
+    "6C",
+    "Emotion & Stress"
+  ],
+  [
+    "7A",
+    "Biological Basis of Behavior"
+  ],
+  [
+    "7A",
+    "Personality Theories"
+  ],
+  [
+    "7A",
+    "Psychological Disorders"
+  ],
+  [
+    "7A",
+    "Motivation & Attitudes"
+  ],
+  [
+    "7B",
+    "Group Decision Making Processes"
+  ],
+  [
+    "7B",
+    "Others Affect on Individual Behavior"
+  ],
+  [
+    "7B",
+    "Normative & Non-normative Behavior"
+  ],
+  [
+    "7C",
+    "Types of Learning & Conditioning"
+  ],
+  [
+    "7C",
+    "Theories of Attitude & Behavior Change"
+  ],
+  [
+    "8A",
+    "Self-Concept, Self-Identity, & Social Identity"
+  ],
+  [
+    "8A",
+    "Formation of Identity"
+  ],
+  [
+    "8B",
+    "Attributions"
+  ],
+  [
+    "8B",
+    "Prejudice, Bias, & Stereotypes"
+  ],
+  [
+    "8C",
+    "Self Presentation, Social Interactions, & Social Behavior"
+  ],
+  [
+    "9A",
+    "Theoretical Approaches to Sociology"
+  ],
+  [
+    "9A",
+    "Social Institutions"
+  ],
+  [
+    "9A",
+    "Culture"
+  ],
+  [
+    "9B",
+    "Demographics"
+  ],
+  [
+    "10A",
+    "Spatial Inequality & Social Class"
+  ],
+  [
+    "10A",
+    "Health & Healthcare Disparities"
+  ]
+]

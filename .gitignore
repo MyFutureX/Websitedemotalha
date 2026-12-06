@@ -1,0 +1,16 @@
+node_modules/
+dist/
+/.next/
+/next-env.d.ts
+*.tsbuildinfo
+
+.ara/media/
+
+# Local machine artifacts, not app source
+/design/
+/.ara/
+*.zip
+.env
+.env.*
+!.env.example
+.DS_Store
